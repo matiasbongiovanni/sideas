@@ -78,7 +78,7 @@ const equipoEs: TeamMember[] = [
   },
   {
     id: "lucia-parodi",
-    name: "Lucía Parodi",
+    name: "Luciana Parodi",
     role: "Lic. en Comercialización, especializada en formación para empresas",
     photo: "/equipo/lucia-parodi.jpeg",
     linkedinUrl: "https://www.linkedin.com/in/luparodi",

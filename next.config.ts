@@ -80,13 +80,13 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      { source: "/quienes-somos", destination: "/es/quienes-somos", permanent: true },
-      { source: "/servicios", destination: "/es/servicios", permanent: true },
-      { source: "/proyectos", destination: "/es/proyectos", permanent: true },
-      { source: "/proyectos/:slug", destination: "/es/proyectos/:slug", permanent: true },
-      { source: "/equipo", destination: "/es/equipo", permanent: true },
-      { source: "/noticias", destination: "/es/noticias", permanent: true },
-      { source: "/noticias/:slug", destination: "/es/noticias/:slug", permanent: true },
+      { source: "/quienes-somos", destination: "/en/quienes-somos", permanent: true },
+      { source: "/servicios", destination: "/en/servicios", permanent: true },
+      { source: "/proyectos", destination: "/en/proyectos", permanent: true },
+      { source: "/proyectos/:slug", destination: "/en/proyectos/:slug", permanent: true },
+      { source: "/equipo", destination: "/en/equipo", permanent: true },
+      { source: "/noticias", destination: "/en/noticias", permanent: true },
+      { source: "/noticias/:slug", destination: "/en/noticias/:slug", permanent: true },
     ]
   },
 }

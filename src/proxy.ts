@@ -12,7 +12,7 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
   // Rutas públicas (marketing): delega en next-intl para locale detection/redirect
-  if (pathname === "/" || pathname.startsWith("/es")) {
+  if (pathname === "/" || pathname.startsWith("/en")) {
     return handleI18nRouting(request)
   }
 
@@ -116,7 +116,7 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     "/",
-    "/(es)/:path*",
+    "/(en)/:path*",
     "/dashboard/:path*",
     "/portal/:path*",
     "/admin/:path*",

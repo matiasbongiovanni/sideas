@@ -25,7 +25,7 @@ export async function generateMetadata({
 export default async function NoticiasPage({
   params,
 }: {
-  params: Promise<{ locale: "es" }>
+  params: Promise<{ locale: "en" }>
 }) {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: "Noticias" })

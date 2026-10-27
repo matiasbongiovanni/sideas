@@ -5,6 +5,7 @@ import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
 import { isAdminEmail } from "@/lib/admin"
 import { isAsistenteEmail } from "@/lib/asistente/allowlist"
+import { getPortalContext } from "@/lib/portal/queries"
 
 const PORTAL_EMAIL_DOMAIN = process.env.PORTAL_EMAIL_DOMAIN || "portal.sideasconsultores.com.ar"
 
@@ -14,7 +15,9 @@ function resolvePortalEmail(input: string): string {
     return `${trimmed}@${PORTAL_EMAIL_DOMAIN}`
 }
 
-export async function login(prevState: { error: string | null }, formData: FormData) {
+export type LoginState = { error: string | null; preload?: ("zabbix" | "inventario")[] }
+
+export async function login(prevState: LoginState, formData: FormData): Promise<LoginState> {
     const supabase = await createClient()
 
     // Acepta tanto campo "username" (portal) como "email" (compat legacy)
@@ -22,14 +25,19 @@ export async function login(prevState: { error: string | null }, formData: FormD
     const email = resolvePortalEmail(rawInput)
     const password = formData.get("password") as string
 
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password })
 
     if (error) {
         return { error: "Credenciales incorrectas. Verificá tu usuario y contraseña." }
     }
 
     revalidatePath("/", "layout")
-    redirect("/dashboard")
+
+    // Devuelve los portales del usuario para que el login los precargue ocultos
+    // (con la sesión ya creada) antes de entrar al dashboard.
+    const ctx = data.user ? await getPortalContext(data.user.id) : null
+    if (!ctx || ctx.endpoints.length === 0) redirect("/dashboard")
+    return { error: null, preload: ctx.endpoints.map((e) => e.type) }
 }
 
 export async function logout() {
