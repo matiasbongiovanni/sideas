@@ -3,7 +3,7 @@ export const localBusinessJsonLd = {
   "@type": "LocalBusiness",
   name: "SIDEAS Consultores",
   url: "https://sideasconsultores.com.ar",
-  foundingDate: "2020",
+  foundingDate: "1997",
   description:
     "Empresa de servicios IT en Córdoba, Argentina. DataCenter, soporte 24/7, VoIP, MikroTik, Zabbix, Google Workspace e identidad digital.",
   address: {

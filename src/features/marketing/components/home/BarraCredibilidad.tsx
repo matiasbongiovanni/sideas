@@ -14,7 +14,7 @@ function tamanoLogo(ratio = 2) {
     return { width: Math.round(alto * ratio), height: Math.round(alto) }
 }
 
-// Franja oscura bajo el hero: "Nos eligen desde 2020" + cinta de logos de clientes.
+// Franja oscura bajo el hero: "Nos eligen desde 1997" + cinta de logos de clientes.
 export default function BarraCredibilidad() {
     const t = useTranslations("HomePage.credibilidad")
     return (

@@ -23,7 +23,7 @@ export async function generateMetadata({
 export default function QuienesSomos() {
     const t = useTranslations("QuienesSomos")
     const stats = [
-        { value: "2020", label: t("statFounding") },
+        { value: "1997", label: t("statFounding") },
         { value: "+15", label: t("statClients") },
         { value: "24/7", label: t("statSupport") },
         { value: "12", label: t("statServices") },

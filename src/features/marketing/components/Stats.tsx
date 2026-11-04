@@ -10,7 +10,7 @@ interface Stat {
 }
 
 const stats: Stat[] = [
-  { value: 2020, label: "Año de fundación" },
+  { value: 1997, label: "Año de fundación" },
   { value: 15, prefix: "+", label: "Clientes activos" },
   { value: 24, suffix: "/7", label: "Soporte disponible" },
   { value: 12, label: "Servicios IT" },

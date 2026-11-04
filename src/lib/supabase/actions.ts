@@ -37,6 +37,8 @@ export async function login(prevState: LoginState, formData: FormData): Promise<
     // (con la sesión ya creada) antes de entrar al dashboard.
     const ctx = data.user ? await getPortalContext(data.user.id) : null
     if (!ctx || ctx.endpoints.length === 0) redirect("/dashboard")
+    // Staff ve todos los clientes: no se precargan (serían decenas de iframes).
+    if (ctx.profile.role === "staff") redirect("/dashboard")
     return { error: null, preload: ctx.endpoints.map((e) => e.type) }
 }
 

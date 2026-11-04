@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     template: "%s | SIDEAS Consultores",
   },
   description:
-    "Empresa de servicios IT en Córdoba, Argentina. DataCenter, soporte 24/7, VoIP, MikroTik, Zabbix, Google Workspace e identidad digital. Desde 2020.",
+    "Empresa de servicios IT en Córdoba, Argentina. DataCenter, soporte 24/7, VoIP, MikroTik, Zabbix, Google Workspace e identidad digital. Desde 1997.",
   metadataBase: new URL(METADATA_BASE_URL),
   openGraph: {
     siteName: "SIDEAS Consultores",

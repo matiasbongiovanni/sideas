@@ -8,6 +8,7 @@ export const routing = defineRouting({
     "/": "/",
     "/quienes-somos": "/quienes-somos",
     "/servicios": "/servicios",
+    "/recorrido": "/recorrido",
     "/proyectos": "/proyectos",
     "/proyectos/[slug]": "/proyectos/[slug]",
     "/equipo": "/equipo",

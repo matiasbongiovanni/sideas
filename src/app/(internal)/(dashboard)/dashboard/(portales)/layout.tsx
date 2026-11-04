@@ -18,7 +18,7 @@ export default async function PortalesLayout({ children }: { children: React.Rea
   return (
     <div className="flex h-screen w-full bg-slate-50 overflow-hidden font-sans">
       <PortalSidebar profile={ctx.profile} client={ctx.client} endpoints={ctx.endpoints} />
-      <PortalWorkspace endpoints={ctx.endpoints} />
+      <PortalWorkspace endpoints={ctx.endpoints} lazy={ctx.profile.role === "staff"} />
       {children}
     </div>
   )

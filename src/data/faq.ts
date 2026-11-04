@@ -9,7 +9,7 @@ const faqEs: FAQItem[] = [
     id: "por-que-sideas",
     question: "¿Por qué elegir SIDEAS como proveedor IT?",
     answer:
-      "Somos una empresa cordobesa con foco en resultados reales. Desde 2020 brindamos soporte 24/7, con un equipo de profesionales certificados que conocen la realidad de las PYMES y organismos públicos de la región. No tercerizamos — todo el soporte lo hacemos nosotros directamente.",
+      "Somos una empresa cordobesa con foco en resultados reales. Desde 1997 brindamos soporte 24/7, con un equipo de profesionales certificados que conocen la realidad de las PYMES y organismos públicos de la región. No tercerizamos — todo el soporte lo hacemos nosotros directamente.",
   },
   {
     id: "soporte-247",

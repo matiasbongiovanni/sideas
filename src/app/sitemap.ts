@@ -5,7 +5,7 @@ import { listPublishedNews } from "@/lib/news.server"
 import { routing } from "@/i18n/routing"
 import { getPathname } from "@/i18n/navigation"
 
-type StaticRoute = "/" | "/quienes-somos" | "/servicios" | "/proyectos" | "/equipo"
+type StaticRoute = "/" | "/quienes-somos" | "/servicios" | "/recorrido" | "/proyectos" | "/equipo"
 
 function localizedEntry(
   pathname: StaticRoute,
@@ -29,6 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...localizedEntry("/", { changeFrequency: "weekly", priority: 1 }),
     ...localizedEntry("/quienes-somos", { changeFrequency: "monthly", priority: 0.8 }),
     ...localizedEntry("/servicios", { changeFrequency: "monthly", priority: 0.9 }),
+    ...localizedEntry("/recorrido", { changeFrequency: "monthly", priority: 0.6 }),
     ...localizedEntry("/proyectos", { changeFrequency: "monthly", priority: 0.8 }),
     ...localizedEntry("/equipo", { changeFrequency: "monthly", priority: 0.7 }),
   ]

@@ -67,7 +67,7 @@ export default function Inicio() {
                         </p>
 
                         <ul className="mt-6 space-y-3 text-lg text-slate-300">
-                            {(["bullet1", "bullet2", "bullet3"] as const).map((k) => (
+                            {(["bullet2", "bullet3"] as const).map((k) => (
                                 <li key={k} className="flex items-start gap-3">
                                     <Check />
                                     <span>{t(k)}</span>

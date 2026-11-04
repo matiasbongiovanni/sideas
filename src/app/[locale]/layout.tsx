@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 import { Inter } from "next/font/google"
 import { NextIntlClientProvider, hasLocale } from "next-intl"
 import { getTranslations, setRequestLocale } from "next-intl/server"
+import Script from "next/script"
 import "../globals.css"
 import { localBusinessJsonLd } from "@/lib/seo"
 import { METADATA_BASE_URL } from "@/lib/constants"
@@ -60,6 +61,13 @@ export default async function LocaleLayout({
   return (
     <html lang={htmlLang}>
       <body className={`${inter.variable} antialiased`}>
+        <Script src="https://www.googletagmanager.com/gtag/js?id=G-SR65864PLN" strategy="afterInteractive" />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-SR65864PLN');`}
+        </Script>
         <NextIntlClientProvider>
           {children}
           <script

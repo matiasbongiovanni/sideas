@@ -1,6 +1,6 @@
 import { loginZabbix } from "@/lib/portal/zabbix-auth"
 import { loginInventory } from "@/lib/portal/inventory-auth"
-import type { PortalEndpoint, PortalCredential } from "@/lib/portal/queries"
+import { portalKey, type PortalEndpoint, type PortalCredential } from "@/lib/portal/queries"
 
 // ── Session cache (in-memory, best-effort — browser cookie is authoritative) ──
 const SESSION_TTL_MS =
@@ -138,7 +138,7 @@ function injectOcsStyles(): string {
 }
 
 function patchHtml(html: string, endpoint: PortalEndpoint, cred?: PortalCredential | null): string {
-  const portalPath = `/portal/${endpoint.type}`
+  const portalPath = `/portal/${portalKey(endpoint)}`
   const upstreamSubpath = new URL(endpoint.base_url).pathname.replace(/\/$/, "")
 
   let out = html
@@ -252,13 +252,13 @@ export async function proxyRequest({
   const responseHeaders = new Headers()
   const upstreamOrigin = new URL(endpoint.base_url).origin
   const upstreamSubpathForRedirect = new URL(endpoint.base_url).pathname.replace(/\/$/, "")
-  const portalPathForRedirect = `/portal/${endpoint.type}`
+  const portalPathForRedirect = `/portal/${portalKey(endpoint)}`
 
   upstreamRes.headers.forEach((value, key) => {
     const lower = key.toLowerCase()
     if (STRIP_RESPONSE_HEADERS.has(lower)) return
     if (lower === "set-cookie") {
-      responseHeaders.append(key, rewriteSetCookie(value, endpoint.type))
+      responseHeaders.append(key, rewriteSetCookie(value, portalKey(endpoint)))
       return
     }
     if (lower === "location") {
@@ -282,7 +282,7 @@ export async function proxyRequest({
         const alreadySet = responseHeaders.getSetCookie?.().some(c => c.startsWith("zbx_session="))
         if (!alreadySet) {
           responseHeaders.append("set-cookie",
-            `${zbxPart}; Path=/portal/${endpoint.type}; SameSite=Lax; HttpOnly`)
+            `${zbxPart}; Path=/portal/${portalKey(endpoint)}; SameSite=Lax; HttpOnly`)
         }
       }
     } else if (endpoint.type === "inventario") {
@@ -291,7 +291,7 @@ export async function proxyRequest({
         const alreadySet = responseHeaders.getSetCookie?.().some(c => c.startsWith("PHPSESSID="))
         if (!alreadySet) {
           responseHeaders.append("set-cookie",
-            `${phpPart}; Path=/portal/${endpoint.type}; SameSite=Lax; HttpOnly; Secure`)
+            `${phpPart}; Path=/portal/${portalKey(endpoint)}; SameSite=Lax; HttpOnly; Secure`)
         }
       }
     }
@@ -316,7 +316,7 @@ export async function proxyRequest({
         const retryHtml = await retryRes.text()
         const phpPart = newCookie.split("; ").find(c => c.startsWith("PHPSESSID="))
         if (phpPart) responseHeaders.set("set-cookie",
-          `${phpPart}; Path=/portal/${endpoint.type}; SameSite=Lax; HttpOnly`)
+          `${phpPart}; Path=/portal/${portalKey(endpoint)}; SameSite=Lax; HttpOnly`)
         return new Response(patchHtml(retryHtml, endpoint, cred),
           { status: retryRes.status, headers: responseHeaders })
       } catch { /* fall through to serve original */ }

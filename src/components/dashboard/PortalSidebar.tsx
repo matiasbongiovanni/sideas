@@ -4,6 +4,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { logout } from "@/lib/supabase/actions"
+import { portalKey } from "@/lib/portal/keys"
 import type { PortalEndpoint, PortalProfile, PortalClient } from "@/lib/portal/queries"
 
 const ENDPOINT_ICONS: Record<string, React.ReactNode> = {
@@ -43,24 +44,31 @@ export function PortalSidebar({ profile, client, endpoints }: Props) {
           Panel de Control
         </p>
 
-        {endpoints.map((ep) => {
-          const href = `/dashboard/${ep.type}`
+        {endpoints.map((ep, i) => {
+          const href = `/dashboard/${portalKey(ep)}`
           const isActive = pathname === href || pathname.startsWith(href + "/")
+          const nuevoCliente = ep.client_name && ep.client_name !== endpoints[i - 1]?.client_name
           return (
-            <Link
-              key={ep.id}
-              href={href}
-              className={`group flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-all ${
-                isActive
-                  ? "bg-[#4398FF]/10 border border-[#4398FF]/20 text-[#4398FF] font-semibold shadow-[0_0_15px_rgba(67,152,255,0.05)]"
-                  : "text-slate-400 hover:bg-white/5 hover:text-white"
-              }`}
-            >
-              <span className={`transition-transform group-hover:scale-110 ${isActive ? "" : ""}`}>
-                {ENDPOINT_ICONS[ep.type] ?? null}
-              </span>
-              {ep.label}
-            </Link>
+            <div key={ep.id}>
+              {nuevoCliente && (
+                <p className="px-4 pt-4 pb-2 text-[10px] font-bold tracking-widest text-slate-500 uppercase truncate">
+                  {ep.client_name}
+                </p>
+              )}
+              <Link
+                href={href}
+                className={`group flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-all ${
+                  isActive
+                    ? "bg-[#4398FF]/10 border border-[#4398FF]/20 text-[#4398FF] font-semibold shadow-[0_0_15px_rgba(67,152,255,0.05)]"
+                    : "text-slate-400 hover:bg-white/5 hover:text-white"
+                }`}
+              >
+                <span className="transition-transform group-hover:scale-110">
+                  {ENDPOINT_ICONS[ep.type] ?? null}
+                </span>
+                {ep.label}
+              </Link>
+            </div>
           )
         })}
       </nav>

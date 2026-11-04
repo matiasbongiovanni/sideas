@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation"
 import { createClient } from "@/lib/supabase/server"
-import { getPortalContext } from "@/lib/portal/queries"
+import { getPortalContext, portalKey } from "@/lib/portal/queries"
 
 export default async function DashboardRoot() {
   const supabase = await createClient()
@@ -26,5 +26,5 @@ export default async function DashboardRoot() {
   }
 
   // Redirigir al primer endpoint asignado
-  redirect(`/dashboard/${ctx.endpoints[0].type}`)
+  redirect(`/dashboard/${portalKey(ctx.endpoints[0])}`)
 }

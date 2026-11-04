@@ -2,13 +2,14 @@
   "Metadata": {
     "title": "SIDEAS Consultores | Infraestructura IT en Córdoba",
     "titleTemplate": "%s | SIDEAS Consultores",
-    "description": "Empresa de servicios IT en Córdoba, Argentina. DataCenter, soporte 24/7, VoIP, MikroTik, Zabbix, Google Workspace e identidad digital. Desde 2020."
+    "description": "Empresa de servicios IT en Córdoba, Argentina. DataCenter, soporte 24/7, VoIP, MikroTik, Zabbix, Google Workspace e identidad digital. Desde 1997."
   },
   "Nav": {
     "inicio": "Inicio",
     "quienesSomos": "Quiénes Somos",
     "servicios": "Servicios",
-    "proyectos": "Proyectos",
+    "recorrido": "Nuestro recorrido",
+    "proyectos": "Clientes",
     "noticias": "Noticias",
     "equipo": "Equipo",
     "contacto": "Contacto",
@@ -23,7 +24,6 @@
     "subtitle": "Monitoreo, soporte y continuidad 24/7",
     "locationLabel": "ESTAMOS EN:",
     "growingNote": "...y seguimos creciendo.",
-    "bullet1": "Para PYMES de 50 a 200 puestos",
     "bullet2": "Soporte 24/7 con ingenieros que conocen tu red",
     "bullet3": "Ves tu red en tiempo real, sin depender de que te avisen",
     "ctaPrimary": "Ver los demos",
@@ -120,7 +120,7 @@
   },
   "QuienesSomos": {
     "metaTitle": "Quiénes Somos | SIDEAS Consultores",
-    "metaDescription": "Conocé la historia de SIDEAS Consultores: empresa IT fundada en 2020 en Córdoba, Argentina. +15 clientes activos, soporte 24/7 y 12 servicios especializados.",
+    "metaDescription": "Conocé la historia de SIDEAS Consultores: empresa IT fundada en 1997 en Córdoba, Argentina. +15 clientes activos, soporte 24/7 y 12 servicios especializados.",
     "badge": "Quiénes Somos",
     "titlePrefix": "Tu socio tecnológico",
     "titleHighlight": "de confianza",
@@ -149,20 +149,24 @@
     "ctaParagraph": "Si tu empresa tiene requerimientos específicos, nuestro equipo de ingeniería está listo para armar un plan de acción.",
     "ctaButton": "Contactar con un asesor"
   },
+  "Recorrido": {
+    "metaTitle": "Nuestro recorrido | SIDEAS Consultores",
+    "metaDescription": "Más de 30 años acompañando la evolución tecnológica de las organizaciones: el recorrido de SIDEAS Consultores."
+  },
   "Proyectos": {
-    "metaTitle": "Proyectos | SIDEAS Consultores",
-    "metaDescription": "Portafolio de proyectos IT de SIDEAS: soluciones de infraestructura, agentes IA, automatización y más para empresas argentinas.",
+    "metaTitle": "Clientes | SIDEAS Consultores",
+    "metaDescription": "Clientes y proyectos IT de SIDEAS: soluciones de infraestructura, agentes IA, automatización y más para empresas argentinas.",
     "titlePrefix": "Nuestros",
-    "titleBold": "Proyectos",
+    "titleBold": "Clientes",
     "subtitle": "Casos de éxito y soluciones tecnológicas implementadas para transformar la infraestructura y el futuro de nuestros clientes.",
     "verCasoExito": "Ver caso de éxito"
   },
   "ProyectosPreview": {
     "badge": "Portafolio",
     "titlePrefix": "Nuestros",
-    "titleBold": "Proyectos",
+    "titleBold": "Clientes",
     "subtitle": "Casos de éxito y soluciones tecnológicas implementadas para transformar el futuro de nuestros clientes.",
-    "verTodos": "Ver todos los proyectos"
+    "verTodos": "Ver todos los clientes"
   },
   "ProyectoDetalle": {
     "volver": "Volver al portafolio",
@@ -210,7 +214,7 @@
   },
   "HomePage": {
     "metaTitle": "SIDEAS Consultores | Infraestructura IT en Córdoba",
-    "metaDescription": "Empresa de servicios IT en Córdoba, Argentina. DataCenter, soporte 24/7, VoIP, MikroTik, Zabbix, Google Workspace e identidad digital. Desde 2020.",
+    "metaDescription": "Empresa de servicios IT en Córdoba, Argentina. DataCenter, soporte 24/7, VoIP, MikroTik, Zabbix, Google Workspace e identidad digital. Desde 1997.",
     "noticiasTitle": "Noticias & Blogs",
     "noticiasKicker1": "Las noticias",
     "noticiasKicker2": "más recientes.",
@@ -218,7 +222,7 @@
     "sinPublicaciones": "Aún no hay publicaciones.",
     "cuandoSubas": "Cuando subas la primera noticia desde el CMS, aparecerá acá automáticamente.",
     "credibilidad": {
-      "titulo": "Nos eligen desde 2020"
+      "titulo": "Nos eligen desde 1997"
     },
     "demos": {
       "badge": "Ver para creer",
