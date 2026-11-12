@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
+import { headers } from "next/headers"
+import { rateLimit, getClientIp } from "@/lib/rate-limit"
 import { createClient } from "@/lib/supabase/server"
 import { isAdminEmail } from "@/lib/admin"
 import { isAsistenteEmail } from "@/lib/asistente/allowlist"
@@ -15,15 +17,38 @@ function resolvePortalEmail(input: string): string {
     return `${trimmed}@${PORTAL_EMAIL_DOMAIN}`
 }
 
+const MSG_DEMASIADOS = "Demasiados intentos. Esperá unos minutos antes de volver a probar."
+const LIMITE_POR_IP = 10
+const LIMITE_POR_CUENTA = 5
+const VENTANA_MS = 10 * 60 * 1000
+
+function texto(v: FormDataEntryValue | null, max: number): string | null {
+    return typeof v === "string" && v.length > 0 && v.length <= max ? v : null
+}
+
+// Límite de intentos de login por IP y por cuenta (en memoria, por instancia).
+// Devuelve true si hay que frenar el intento.
+async function loginBloqueado(cuenta: string): Promise<boolean> {
+    const h = await headers()
+    const ip = getClientIp({ headers: h } as unknown as Request)
+    const porIp = rateLimit(`login:ip:${ip}`, LIMITE_POR_IP, VENTANA_MS)
+    const porCuenta = rateLimit(`login:acct:${cuenta.toLowerCase()}`, LIMITE_POR_CUENTA, VENTANA_MS)
+    return !porIp.allowed || !porCuenta.allowed
+}
+
 export type LoginState = { error: string | null; preload?: ("zabbix" | "inventario")[] }
 
 export async function login(prevState: LoginState, formData: FormData): Promise<LoginState> {
     const supabase = await createClient()
 
     // Acepta tanto campo "username" (portal) como "email" (compat legacy)
-    const rawInput = (formData.get("username") || formData.get("email")) as string
+    const rawInput = texto(formData.get("username") || formData.get("email"), 254)
+    const password = texto(formData.get("password"), 256)
+    if (!rawInput || !password) {
+        return { error: "Credenciales incorrectas. Verificá tu usuario y contraseña." }
+    }
     const email = resolvePortalEmail(rawInput)
-    const password = formData.get("password") as string
+    if (await loginBloqueado(email)) return { error: MSG_DEMASIADOS }
 
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })
 
@@ -52,9 +77,16 @@ export async function logout() {
 export async function adminLogin(prevState: { error: string | null }, formData: FormData) {
     const supabase = await createClient()
 
+    const emailIn = texto(formData.get("email"), 254)
+    const passIn = texto(formData.get("password"), 256)
+    if (!emailIn || !passIn) {
+        return { error: "Credenciales incorrectas. Verificá tu email y contraseña." }
+    }
+    if (await loginBloqueado(emailIn)) return { error: MSG_DEMASIADOS }
+
     const { data, error } = await supabase.auth.signInWithPassword({
-        email: formData.get("email") as string,
-        password: formData.get("password") as string,
+        email: emailIn.trim().toLowerCase(),
+        password: passIn,
     })
 
     if (error) {
@@ -80,9 +112,16 @@ export async function adminLogout() {
 export async function asistenteLogin(prevState: { error: string | null }, formData: FormData) {
     const supabase = await createClient()
 
+    const emailIn = texto(formData.get("email"), 254)
+    const passIn = texto(formData.get("password"), 256)
+    if (!emailIn || !passIn) {
+        return { error: "Credenciales incorrectas. Verificá tu email y contraseña." }
+    }
+    if (await loginBloqueado(emailIn)) return { error: MSG_DEMASIADOS }
+
     const { data, error } = await supabase.auth.signInWithPassword({
-        email: formData.get("email") as string,
-        password: formData.get("password") as string,
+        email: emailIn.trim().toLowerCase(),
+        password: passIn,
     })
 
     if (error) {
