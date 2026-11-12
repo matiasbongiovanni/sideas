@@ -7,7 +7,7 @@ import { rateLimit, getClientIp } from "@/lib/rate-limit"
 import { createClient } from "@/lib/supabase/server"
 import { isAdminEmail } from "@/lib/admin"
 import { isAsistenteEmail } from "@/lib/asistente/allowlist"
-import { getPortalContext } from "@/lib/portal/queries"
+import { getPortalContext, portalKey } from "@/lib/portal/queries"
 
 const PORTAL_EMAIL_DOMAIN = process.env.PORTAL_EMAIL_DOMAIN || "portal.sideasconsultores.com.ar"
 
@@ -36,7 +36,7 @@ async function loginBloqueado(cuenta: string): Promise<boolean> {
     return !porIp.allowed || !porCuenta.allowed
 }
 
-export type LoginState = { error: string | null; preload?: ("zabbix" | "inventario")[] }
+export type LoginState = { error: string | null }
 
 export async function login(prevState: LoginState, formData: FormData): Promise<LoginState> {
     const supabase = await createClient()
@@ -58,13 +58,11 @@ export async function login(prevState: LoginState, formData: FormData): Promise<
 
     revalidatePath("/", "layout")
 
-    // Devuelve los portales del usuario para que el login los precargue ocultos
-    // (con la sesión ya creada) antes de entrar al dashboard.
+    // Entra directo al primer servicio asignado (sin esperar a que carguen todos).
+    // Staff ve todos los clientes: pasa por /dashboard, que resuelve el primero.
     const ctx = data.user ? await getPortalContext(data.user.id) : null
-    if (!ctx || ctx.endpoints.length === 0) redirect("/dashboard")
-    // Staff ve todos los clientes: no se precargan (serían decenas de iframes).
-    if (ctx.profile.role === "staff") redirect("/dashboard")
-    return { error: null, preload: ctx.endpoints.map((e) => e.type) }
+    if (!ctx || ctx.profile.role === "staff" || ctx.endpoints.length === 0) redirect("/dashboard")
+    redirect(`/dashboard/${portalKey(ctx.endpoints[0])}`)
 }
 
 export async function logout() {

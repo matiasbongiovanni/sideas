@@ -7,9 +7,10 @@ const LOAD_TIMEOUT_MS = 20_000
 type Props = {
   src: string
   title: string
+  onReady?: () => void
 }
 
-export function PortalFrame({ src, title }: Props) {
+export function PortalFrame({ src, title, onReady }: Props) {
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading")
   const iframeRef = useRef<HTMLIFrameElement>(null)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -26,6 +27,7 @@ export function PortalFrame({ src, title }: Props) {
   function handleLoad() {
     if (timerRef.current) clearTimeout(timerRef.current)
     setStatus("ready")
+    onReady?.()
   }
 
   function handleError() {

@@ -3,9 +3,7 @@
 import { useState, useEffect, useActionState } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
 import { login, type LoginState } from "@/lib/supabase/actions"
-import { FRAME_SRC } from "@/components/dashboard/PortalWorkspace"
 
 // Reutilizamos las imágenes de servicios para el slider derecho
 const slideImages = [
@@ -17,28 +15,9 @@ const slideImages = [
 
 const initialState: LoginState = { error: null }
 
-// Tope de espera de la precarga: si un portal tarda más, se entra igual
-const PRELOAD_TIMEOUT_MS = 12_000
-
 export default function Login() {
   const [currentSlide, setCurrentSlide] = useState(0)
   const [state, formAction, pending] = useActionState(login, initialState)
-  const router = useRouter()
-  const [cargados, setCargados] = useState(0)
-  const preload = state?.preload ?? []
-  const precargando = preload.length > 0
-
-  // Entra al dashboard cuando todos los portales ocultos terminaron de cargar (o por timeout)
-  useEffect(() => {
-    if (!precargando) return
-    if (cargados >= preload.length) {
-      router.replace("/dashboard")
-      return
-    }
-    const t = setTimeout(() => router.replace("/dashboard"), PRELOAD_TIMEOUT_MS)
-    return () => clearTimeout(t)
-  }, [precargando, cargados, preload.length, router])
-
   // Lógica del slider automático
   useEffect(() => {
     const timer = setInterval(() => {
@@ -118,10 +97,10 @@ export default function Login() {
             <div className="pt-4">
               <button
                 type="submit"
-                disabled={pending || precargando}
+                disabled={pending}
                 className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[#0B3C78] px-8 py-4 text-sm font-bold text-white transition-all duration-300 hover:bg-[#4398FF] hover:shadow-lg hover:shadow-[#4398FF]/30 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                {pending || precargando ? (
+                {pending ? (
                   <>
                     <svg className="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
@@ -136,18 +115,6 @@ export default function Login() {
             </div>
           </form>
 
-          {/* Precarga oculta de los portales con la sesión recién creada */}
-          {preload.map((type) => (
-            <iframe
-              key={type}
-              src={FRAME_SRC[type]}
-              title={`precarga-${type}`}
-              aria-hidden
-              tabIndex={-1}
-              className="invisible absolute h-0 w-0 border-none"
-              onLoad={() => setCargados((n) => n + 1)}
-            />
-          ))}
         </div>
 
         <div className="mt-auto pt-8">

@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation"
+import { after } from "next/server"
 import { createClient } from "@/lib/supabase/server"
-import { getEndpointForRequest } from "@/lib/portal/queries"
+import { getEndpointForRequest, getCredential } from "@/lib/portal/queries"
+import { getUpstreamCookie } from "@/lib/portal/proxy"
 
 // El contenido lo renderiza PortalWorkspace en el layout (iframes persistentes).
 export default async function Page({ params }: { params: Promise<{ portal: string }> }) {
@@ -11,7 +13,15 @@ export default async function Page({ params }: { params: Promise<{ portal: strin
   } = await supabase.auth.getUser()
 
   if (!user) redirect("/login")
-  if (!(await getEndpointForRequest(user.id, portal))) redirect("/dashboard")
+  const endpoint = await getEndpointForRequest(user.id, portal)
+  if (!endpoint) redirect("/dashboard")
+
+  // Calienta la sesión upstream del portal mientras el navegador descarga el HTML:
+  // cuando el iframe pida el servicio, el login a Zabbix/OCS ya está hecho (o en curso).
+  after(async () => {
+    const cred = await getCredential(user.id, endpoint).catch(() => null)
+    if (cred) await getUpstreamCookie(endpoint, user.id, cred).catch(() => null)
+  })
 
   return null
 }

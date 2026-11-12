@@ -33,6 +33,10 @@ async function loginUpstream(endpoint: PortalEndpoint, cred: PortalCredential): 
     : loginInventory(endpoint.base_url, cred.username, cred.password)
 }
 
+// Logins upstream en curso: si llegan varios requests a la vez (HTML + assets, o el
+// calentamiento posterior al login) comparten un único login en vez de hacer uno cada uno.
+const loginsEnCurso = new Map<string, Promise<string>>()
+
 export async function getUpstreamCookie(
   endpoint: PortalEndpoint,
   userId: string | null,
@@ -42,9 +46,14 @@ export async function getUpstreamCookie(
   const key = cacheKey(endpoint.id, userId)
   const cached = getCachedCookie(key)
   if (cached) return cached
-  const cookie = await loginUpstream(endpoint, cred)
-  setCachedCookie(key, cookie)
-  return cookie
+  let enCurso = loginsEnCurso.get(key)
+  if (!enCurso) {
+    enCurso = loginUpstream(endpoint, cred)
+      .then((c) => { setCachedCookie(key, c); return c })
+      .finally(() => loginsEnCurso.delete(key))
+    loginsEnCurso.set(key, enCurso)
+  }
+  return enCurso
 }
 
 // ── Headers ───────────────────────────────────────────────────────────────────

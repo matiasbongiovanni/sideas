@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { usePathname } from "next/navigation"
 import { PortalFrame } from "@/components/dashboard/PortalFrame"
 import { portalKey } from "@/lib/portal/keys"
@@ -22,25 +22,33 @@ export function frameSrc(ep: PortalEndpoint): string {
   return `/portal/${portalKey(ep)}/${sufijo}`
 }
 
-// Todos los portales se montan al entrar al dashboard; el activo se ve y el resto
-// queda tapado (hidden) pero ya cargado, así el cambio de pestaña es instantáneo.
+// Se monta primero solo el portal activo, así el servicio aparece sin competir con otros.
+// Cuando termina de cargar, los demás portales del usuario se montan de a uno en segundo plano
+// (quedan tapados pero ya cargados, el cambio de pestaña es instantáneo).
 // Con `lazy` (staff, muchos clientes) cada portal se monta recién al visitarlo y después queda cargado.
 export function PortalWorkspace({ endpoints, lazy = false }: { endpoints: PortalEndpoint[]; lazy?: boolean }) {
   const pathname = usePathname()
   const [visitados, setVisitados] = useState<Set<string>>(new Set())
 
   // Ajuste de estado durante el render (patrón recomendado por React, sin effect)
-  const actual = lazy
-    ? endpoints.find((e) => pathname === `/dashboard/${portalKey(e)}` || pathname.startsWith(`/dashboard/${portalKey(e)}/`))
-    : undefined
+  const actual = endpoints.find((e) => pathname === `/dashboard/${portalKey(e)}` || pathname.startsWith(`/dashboard/${portalKey(e)}/`))
   if (actual && !visitados.has(actual.id)) setVisitados(new Set(visitados).add(actual.id))
+
+  const [activoListo, setActivoListo] = useState(false)
+  useEffect(() => {
+    if (lazy || !activoListo) return
+    const timers = endpoints.map((ep, i) =>
+      setTimeout(() => setVisitados((v) => (v.has(ep.id) ? v : new Set(v).add(ep.id))), 800 * (i + 1))
+    )
+    return () => timers.forEach(clearTimeout)
+  }, [lazy, activoListo, endpoints])
 
   return (
     <main className="flex-1 flex flex-col h-full overflow-hidden">
       {endpoints.map((ep) => {
         const key = portalKey(ep)
         const activo = pathname === `/dashboard/${key}` || pathname.startsWith(`/dashboard/${key}/`)
-        if (lazy && !visitados.has(ep.id) && !activo) return null
+        if (!visitados.has(ep.id) && !activo) return null
         return (
           <div
             key={ep.id}
@@ -69,7 +77,11 @@ export function PortalWorkspace({ endpoints, lazy = false }: { endpoints: Portal
               </a>
             </header>
             <div className="flex-1 p-6 overflow-hidden">
-              <PortalFrame src={frameSrc(ep)} title={ep.client_name ? `${ep.client_name} · ${ep.label}` : ep.label} />
+              <PortalFrame
+                src={frameSrc(ep)}
+                title={ep.client_name ? `${ep.client_name} · ${ep.label}` : ep.label}
+                onReady={activo ? () => setActivoListo(true) : undefined}
+              />
             </div>
           </div>
         )
