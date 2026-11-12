@@ -56,7 +56,7 @@ export default function Login() {
         {/* Logo SIDEAS */}
         <div className="mb-auto">
           <Link href="/" className="inline-flex items-center gap-2">
-            <Image src="/sideas_azul.png" alt="Logo SIDEAS" width={200} height={200} />
+            <Image src="/sideas_azul.png" alt="Logo SIDEAS" width={200} height={84} priority />
           </Link>
         </div>
 
@@ -173,6 +173,9 @@ export default function Login() {
               src={slide.src}
               alt={slide.alt}
               fill
+              sizes="50vw"
+              quality={70}
+              loading={idx === 0 ? "eager" : "lazy"}
               className="object-cover transition-transform duration-[10000ms] ease-linear scale-105"
               style={{ transform: idx === currentSlide ? 'scale(1.1)' : 'scale(1.05)' }}
               priority={idx === 0}
