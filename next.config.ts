@@ -9,6 +9,7 @@ const commonHeaders = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains; preload" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
 ]
 
 // Marketing, admin, dashboard pages — cannot be embedded anywhere
@@ -19,7 +20,10 @@ const publicHeaders = [
     key: "Content-Security-Policy",
     value: [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+      // 'unsafe-eval' solo en dev (React Fast Refresh); producción no lo necesita
+      process.env.NODE_ENV === "production"
+        ? "script-src 'self' 'unsafe-inline'"
+        : "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: https: blob:",
       "font-src 'self' data:",
@@ -29,6 +33,7 @@ const publicHeaders = [
       "frame-ancestors 'none'",
       "object-src 'none'",
       "base-uri 'self'",
+      "form-action 'self'",
     ].join("; "),
   },
 ]
