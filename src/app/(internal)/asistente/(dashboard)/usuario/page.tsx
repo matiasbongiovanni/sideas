@@ -1,11 +1,15 @@
 import { getUsuario } from "@/lib/asistente/queries"
 import { actualizarPerfilUsuario } from "@/lib/asistente/actions"
+import { requireAsistenteSession } from "@/lib/asistente/auth"
+import { getCuenta } from "@/lib/asistente/google"
 
 export const dynamic = "force-dynamic"
 
 export default async function UsuarioPage() {
   const usuario = await getUsuario()
   const preferencias = Object.entries(usuario.preferencias ?? {})
+  const sesion = await requireAsistenteSession()
+  const cuentaGoogle = sesion?.user.email ? await getCuenta(sesion.user.email).catch(() => null) : null
 
   return (
     <div className="space-y-6">
@@ -52,6 +56,24 @@ export default async function UsuarioPage() {
             ))}
           </dl>
         )}
+      </div>
+
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h3 className="mb-2 text-sm font-bold uppercase tracking-[0.2em] text-slate-400">Envío de correos</h3>
+        {cuentaGoogle ? (
+          <p className="text-sm text-slate-700">
+            Conectado con <strong>{cuentaGoogle.google_email}</strong>. La Secretaria envía los mails desde esa cuenta, siempre después de pedirte confirmación.
+          </p>
+        ) : (
+          <p className="text-sm text-slate-500">Conectá tu Gmail para que la Secretaria pueda enviar correos en tu nombre (solo permiso de envío).</p>
+        )}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- ruta API que redirige a Google */}
+        <a
+          href="/api/asistente/google/connect"
+          className="mt-4 inline-flex rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700"
+        >
+          {cuentaGoogle ? "Reconectar con Google" : "Conectar con Google"}
+        </a>
       </div>
 
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
