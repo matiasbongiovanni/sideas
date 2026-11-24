@@ -1,6 +1,8 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { redirect } from "next/navigation"
+import { normalizarEmail, normalizarTelefono } from "@/lib/asistente/chat"
 import { randomBytes } from "node:crypto"
 import { createAdminClient } from "@/lib/supabase/server"
 import { requireAsistenteSession } from "@/lib/asistente/auth"
@@ -187,4 +189,38 @@ export async function probarWebhooks() {
   })
 
   revalidatePath("/asistente/webhooks")
+}
+
+
+export async function crearChatPersona(formData: FormData) {
+  const session = await requireAsistenteSession()
+  if (!session) throw new Error("No autorizado")
+
+  const nombre = String(formData.get("nombre") ?? "").trim().slice(0, 120)
+  const email = normalizarEmail(String(formData.get("email") ?? ""))
+  const telefono = String(formData.get("telefono") ?? "").trim().slice(0, 40) || null
+  if (!nombre || !email) throw new Error("Nombre y email válido son obligatorios")
+
+  const supabase = await createAdminClient()
+  const { data, error } = await supabase
+    .from("ap_chat_personas")
+    .upsert({ nombre, email, telefono, telefono_norm: normalizarTelefono(telefono) }, { onConflict: "email" })
+    .select("id")
+    .single()
+  if (error) throw error
+
+  revalidatePath("/asistente/chat")
+  redirect(`/asistente/chat?p=${data.id}`)
+}
+
+export async function eliminarChatPersona(id: string) {
+  const session = await requireAsistenteSession()
+  if (!session) throw new Error("No autorizado")
+
+  const supabase = await createAdminClient()
+  const { error } = await supabase.from("ap_chat_personas").delete().eq("id", id)
+  if (error) throw error
+
+  revalidatePath("/asistente/chat")
+  redirect("/asistente/chat")
 }

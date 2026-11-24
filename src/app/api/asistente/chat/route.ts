@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { requireAsistenteSession } from "@/lib/asistente/auth"
+import { registrarMensajeChat } from "@/lib/asistente/chat"
 
 export const maxDuration = 60
 
@@ -28,6 +29,9 @@ export async function POST(req: NextRequest) {
 
   const sessionId = body.sessionId ? String(body.sessionId) : `mati-${Date.now()}`
 
+  const email = session.user.email ?? null
+  await registrarMensajeChat({ canal: "web", rol: "usuario", contenido: mensaje, email, sessionId })
+
   let n8nRes: Response
   try {
     n8nRes = await fetch(webhookUrl, {
@@ -54,6 +58,8 @@ export async function POST(req: NextRequest) {
   const respuesta =
     (Array.isArray(data) ? data[0]?.respuesta ?? data[0]?.output ?? data[0]?.message : (data as Record<string, unknown>)?.respuesta ?? (data as Record<string, unknown>)?.output ?? (data as Record<string, unknown>)?.message) ??
     "El agente no devolvió respuesta."
+
+  await registrarMensajeChat({ canal: "web", rol: "bot", contenido: String(respuesta), email, sessionId })
 
   return NextResponse.json({ respuesta, sessionId })
 }
