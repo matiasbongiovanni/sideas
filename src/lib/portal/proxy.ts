@@ -38,6 +38,29 @@ async function loginUpstream(endpoint: PortalEndpoint, cred: PortalCredential): 
 // calentamiento posterior al login) comparten un único login en vez de hacer uno cada uno.
 const loginsEnCurso = new Map<string, Promise<string>>()
 
+// Tras un login rechazado no se reintenta por un minuto: cada asset pediría uno nuevo
+// y el sistema de destino bloquea la cuenta.
+const LOGIN_FALLIDO_TTL_MS = 60_000
+const loginsFallidos = new Map<string, number>()
+
+function loginCompartido(key: string, endpoint: PortalEndpoint, cred: PortalCredential): Promise<string> {
+  if ((loginsFallidos.get(key) ?? 0) > Date.now()) {
+    return Promise.reject(new Error("Login upstream rechazado hace menos de un minuto"))
+  }
+  let enCurso = loginsEnCurso.get(key)
+  if (!enCurso) {
+    enCurso = loginUpstream(endpoint, cred)
+      .then((c) => { setCachedCookie(key, c); loginsFallidos.delete(key); return c })
+      .catch((e) => {
+        if (e?.code === "invalid_credentials") loginsFallidos.set(key, Date.now() + LOGIN_FALLIDO_TTL_MS)
+        throw e
+      })
+      .finally(() => loginsEnCurso.delete(key))
+    loginsEnCurso.set(key, enCurso)
+  }
+  return enCurso
+}
+
 export async function getUpstreamCookie(
   endpoint: PortalEndpoint,
   userId: string | null,
@@ -48,14 +71,7 @@ export async function getUpstreamCookie(
   const key = cacheKey(endpoint.id, userId)
   const cached = getCachedCookie(key)
   if (cached) return cached
-  let enCurso = loginsEnCurso.get(key)
-  if (!enCurso) {
-    enCurso = loginUpstream(endpoint, cred)
-      .then((c) => { setCachedCookie(key, c); return c })
-      .finally(() => loginsEnCurso.delete(key))
-    loginsEnCurso.set(key, enCurso)
-  }
-  return enCurso
+  return loginCompartido(key, endpoint, cred)
 }
 
 // ── Headers ───────────────────────────────────────────────────────────────────
@@ -82,9 +98,12 @@ type PortalType = "zabbix" | "inventario" | string
 
 function isLoginPage(html: string, type: PortalType): boolean {
   if (type === "zabbix") {
-    return html.includes('name="enter"') &&
-           html.includes('id="password"') &&
-           html.includes('action="index.php"')
+    // La raíz sin sesión muestra el formulario; las páginas internas muestran una
+    // advertencia con un link para volver a entrar.
+    return html.includes("index.php?request=") ||
+           (html.includes('name="enter"') &&
+            html.includes('id="password"') &&
+            html.includes('action="index.php"'))
   }
   if (type === "inventario") {
     const hasLogin = html.includes('name="LOGIN"') || html.includes("name='LOGIN'")
@@ -242,8 +261,7 @@ export async function proxyRequest({
     const key = cacheKey(endpoint.id, userId)
     invalidateCache(key)
     try {
-      const newCookie = await loginUpstream(endpoint, cred)
-      setCachedCookie(key, newCookie)
+      const newCookie = await loginCompartido(key, endpoint, cred)
       forwardHeaders["cookie"] = newCookie
       upstreamRes = await fetch(targetUrl, { ...fetchOptions, headers: forwardHeaders })
     } catch { /* serve original response */ }
@@ -255,6 +273,15 @@ export async function proxyRequest({
   const upstreamSubpathForRedirect = new URL(endpoint.base_url).pathname.replace(/\/$/, "")
   const portalPathForRedirect = `/portal/${portalKey(endpoint)}`
 
+  // Rewrite redirect Location so the browser stays within the proxy
+  const reescribirLocation = (value: string): string => {
+    let loc = value
+    if (upstreamSubpathForRedirect) loc = loc.split(`${upstreamOrigin}${upstreamSubpathForRedirect}`).join(portalPathForRedirect)
+    loc = loc.split(`${upstreamOrigin}/`).join(`${portalPathForRedirect}/`)
+    if (upstreamSubpathForRedirect) loc = loc.split(`${upstreamSubpathForRedirect}/`).join(`${portalPathForRedirect}/`)
+    return loc
+  }
+
   upstreamRes.headers.forEach((value, key) => {
     const lower = key.toLowerCase()
     if (STRIP_RESPONSE_HEADERS.has(lower)) return
@@ -263,12 +290,7 @@ export async function proxyRequest({
       return
     }
     if (lower === "location") {
-      // Rewrite redirect Location so the browser stays within the proxy
-      let loc = value
-      if (upstreamSubpathForRedirect) loc = loc.split(`${upstreamOrigin}${upstreamSubpathForRedirect}`).join(portalPathForRedirect)
-      loc = loc.split(`${upstreamOrigin}/`).join(`${portalPathForRedirect}/`)
-      if (upstreamSubpathForRedirect) loc = loc.split(`${upstreamSubpathForRedirect}/`).join(`${portalPathForRedirect}/`)
-      responseHeaders.set(key, loc)
+      responseHeaders.set(key, reescribirLocation(value))
       return
     }
     responseHeaders.set(key, value)
@@ -306,18 +328,22 @@ export async function proxyRequest({
 
     // OCS puede devolver 200 con la página de login cuando la sesión expiró.
     // En ese caso, forzamos un re-login server-side y reintentamos una sola vez.
-    if (endpoint.type === "inventario" && isLoginPage(html, "inventario") && cred && userId !== undefined) {
+    // Zabbix hace lo mismo cuando el navegador quedó con una sesión anónima o vencida.
+    if ((endpoint.type === "inventario" || endpoint.type === "zabbix") && request.method === "GET" &&
+        isLoginPage(html, endpoint.type) && cred && userId !== undefined) {
       const key = cacheKey(endpoint.id, userId)
       invalidateCache(key)
       try {
-        const newCookie = await loginUpstream(endpoint, cred)
-        setCachedCookie(key, newCookie)
+        const newCookie = await loginCompartido(key, endpoint, cred)
         forwardHeaders["cookie"] = newCookie
         const retryRes = await fetch(targetUrl, { ...fetchOptions, headers: forwardHeaders })
         const retryHtml = await retryRes.text()
-        const phpPart = newCookie.split("; ").find(c => c.startsWith("PHPSESSID="))
-        if (phpPart) responseHeaders.set("set-cookie",
-          `${phpPart}; Path=/portal/${portalKey(endpoint)}; SameSite=Lax; HttpOnly`)
+        const destino = retryRes.headers.get("location")
+        if (destino) responseHeaders.set("location", reescribirLocation(destino))
+        const nombre = endpoint.type === "zabbix" ? "zbx_session=" : "PHPSESSID="
+        const sesion = newCookie.split("; ").find(c => c.startsWith(nombre))
+        if (sesion) responseHeaders.set("set-cookie",
+          `${sesion}; Path=/portal/${portalKey(endpoint)}; SameSite=Lax; HttpOnly; Secure`)
         return new Response(patchHtml(retryHtml, endpoint, cred),
           { status: retryRes.status, headers: responseHeaders })
       } catch { /* fall through to serve original */ }

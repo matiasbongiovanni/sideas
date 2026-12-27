@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:proxy": "JITI_ALIAS=\"{\\\"@\\\":\\\"$PWD/src\\\"}\" jiti tests/proxy-fuga.test.ts && JITI_ALIAS=\"{\\\"@\\\":\\\"$PWD/src\\\"}\" jiti tests/tablero.test.ts"
+    "test:proxy": "JITI_ALIAS=\"{\\\"@\\\":\\\"$PWD/src\\\"}\" jiti tests/proxy-fuga.test.ts && JITI_ALIAS=\"{\\\"@\\\":\\\"$PWD/src\\\"}\" jiti tests/tablero.test.ts && JITI_ALIAS=\"{\\\"@\\\":\\\"$PWD/src\\\"}\" jiti tests/zabbix-login.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
