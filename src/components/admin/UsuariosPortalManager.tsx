@@ -18,7 +18,7 @@ import {
   ShieldOff,
 } from "lucide-react"
 
-type PortalEndpointType = "inventario" | "zabbix"
+type PortalEndpointType = "inventario" | "zabbix" | "tablero"
 type PortalAuthMode = "per_user" | "shared" | "none"
 
 type PortalUser = {
@@ -53,6 +53,7 @@ type PortalClient = {
 const ENDPOINT_TYPE_LABELS: Record<PortalEndpointType, string> = {
   inventario: "Inventario (IMS)",
   zabbix: "Monitoreo Zabbix",
+  tablero: "Tablero",
 }
 
 const AUTH_MODE_LABELS: Record<PortalAuthMode, string> = {
@@ -256,11 +257,16 @@ function NewEndpointForm({
           <label className="text-xs font-medium text-slate-500">Tipo</label>
           <select
             value={type}
-            onChange={(e) => setType(e.target.value as PortalEndpointType)}
+            onChange={(e) => {
+              const nuevo = e.target.value as PortalEndpointType
+              setType(nuevo)
+              if (nuevo === "tablero") setAuthMode("shared")
+            }}
             className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
           >
             <option value="inventario">Inventario (IMS)</option>
             <option value="zabbix">Monitoreo Zabbix</option>
+            <option value="tablero">Tablero (Grafana)</option>
           </select>
         </div>
         <div>

@@ -4,7 +4,7 @@ import { encryptSecret } from "@/lib/portal/crypto"
 
 const EMAIL_DOMAIN = process.env.PORTAL_EMAIL_DOMAIN || "portal.sideasconsultores.com.ar"
 
-export type PortalEndpointType = "inventario" | "zabbix"
+export type PortalEndpointType = "inventario" | "zabbix" | "tablero"
 export type PortalAuthMode = "per_user" | "shared" | "none"
 
 export type PortalUser = {
@@ -151,11 +151,17 @@ export async function createPortalEndpoint(input: {
   const baseUrl = input.baseUrl.trim()
   if (!label) throw new PortalAdminError("El label es obligatorio")
   if (!baseUrl) throw new PortalAdminError("La base URL es obligatoria")
-  if (!["inventario", "zabbix"].includes(input.type)) {
+  if (!["inventario", "zabbix", "tablero"].includes(input.type)) {
     throw new PortalAdminError("Tipo de endpoint inválido")
   }
   if (!["per_user", "shared", "none"].includes(input.authMode)) {
     throw new PortalAdminError("auth_mode inválido")
+  }
+  if (input.type === "tablero") {
+    if (!/^https:\/\/[^/]+\/d\/[A-Za-z0-9_-]+/.test(baseUrl)) {
+      throw new PortalAdminError("Para un tablero, pegá la dirección completa: https://…/d/<id>/<nombre>")
+    }
+    if (input.authMode !== "shared") throw new PortalAdminError("El tablero usa credencial compartida")
   }
 
   const supabase = await createAdminClient()
@@ -176,6 +182,8 @@ export async function createPortalEndpoint(input: {
       label,
       base_url: baseUrl,
       auth_mode: input.authMode,
+      // El tablero va primero: es donde cae el usuario al ingresar
+      ...(input.type === "tablero" ? { sort: -1 } : {}),
     })
     .select("id, type, label, base_url, auth_mode, enabled, sort, created_at")
     .single()

@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:proxy": "JITI_ALIAS=\"{\\\"@\\\":\\\"$PWD/src\\\"}\" jiti tests/proxy-fuga.test.ts && JITI_ALIAS=\"{\\\"@\\\":\\\"$PWD/src\\\"}\" jiti tests/tablero.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

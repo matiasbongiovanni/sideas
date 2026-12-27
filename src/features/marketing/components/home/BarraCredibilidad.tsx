@@ -9,8 +9,8 @@ import { clientes } from "@/data/clientes"
 const AREA_LOGO = 140 * 70
 const ALTO_MAX = 70
 
-function tamanoLogo(ratio = 2) {
-    const alto = Math.min(ALTO_MAX, Math.sqrt(AREA_LOGO / ratio))
+function tamanoLogo(ratio = 2, escala = 1) {
+    const alto = Math.min(ALTO_MAX, Math.sqrt(AREA_LOGO / ratio)) * escala
     return { width: Math.round(alto * ratio), height: Math.round(alto) }
 }
 
@@ -27,7 +27,7 @@ export default function BarraCredibilidad() {
                     {clientes.map((c) =>
                         c.logo ? (
                             <div key={c.id} className="mx-8 flex items-center justify-center md:mx-12">
-                                <div className="relative" style={tamanoLogo(c.ratio)}>
+                                <div className="relative" style={tamanoLogo(c.ratio, c.escala)}>
                                     <Image src={c.logo} alt={c.name} fill className="object-contain opacity-70" sizes="300px" />
                                 </div>
                             </div>

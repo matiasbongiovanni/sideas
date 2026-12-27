@@ -85,6 +85,8 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // /es nunca existió en producción con este routing: llevar enlaces externos a /en
+      { source: "/es/:path*", destination: "/en/:path*", permanent: true },
       { source: "/quienes-somos", destination: "/en/quienes-somos", permanent: true },
       { source: "/servicios", destination: "/en/servicios", permanent: true },
       { source: "/proyectos", destination: "/en/proyectos", permanent: true },

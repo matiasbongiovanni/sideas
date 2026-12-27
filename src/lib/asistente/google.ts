@@ -4,7 +4,12 @@ import { decryptSecret, encryptSecret } from "@/lib/portal/crypto"
 
 const SITE = process.env.ASISTENTE_PUBLIC_URL || "https://sideasconsultores.com.ar"
 export const GOOGLE_REDIRECT_URI = `${SITE}/api/asistente/google/callback`
-const SCOPES = ["https://www.googleapis.com/auth/gmail.send", "openid", "email"]
+const SCOPES = [
+  "https://www.googleapis.com/auth/gmail.send",
+  "https://www.googleapis.com/auth/calendar.readonly",
+  "openid",
+  "email",
+]
 
 function cfg() {
   const id = process.env.GOOGLE_OAUTH_CLIENT_ID
@@ -138,4 +143,73 @@ export async function enviarGmail(email: string, para: string, asunto: string, c
   const j = (await r.json()) as { id?: string; error?: { message?: string } }
   if (!r.ok) throw new Error(j.error?.message || `Gmail ${r.status}`)
   return { id: j.id, desde: cuenta.google_email }
+}
+
+export type EventoGoogle = {
+  id: string
+  titulo: string
+  descripcion: string | null
+  inicio: string
+  fin: string
+  ubicacion: string | null
+  todoElDia: boolean
+  cuenta: string
+}
+
+export const tieneCalendario = (scope: string | null | undefined) => !!scope?.includes("calendar")
+
+/** Eventos del calendario principal de la cuenta de Google conectada. [] si no hay cuenta o falta el permiso. */
+export async function listarEventosGoogle(email: string, desde: string, hasta: string): Promise<EventoGoogle[]> {
+  const cuenta = await getCuenta(email)
+  if (!cuenta || !tieneCalendario(cuenta.scope)) return []
+  const t = await tokenEndpoint({ grant_type: "refresh_token", refresh_token: decryptSecret(cuenta.refresh_token_enc) })
+  const out: EventoGoogle[] = []
+  let pageToken = ""
+  for (let i = 0; i < 5; i += 1) {
+    const q = new URLSearchParams({ timeMin: desde, timeMax: hasta, singleEvents: "true", orderBy: "startTime", maxResults: "250" })
+    if (pageToken) q.set("pageToken", pageToken)
+    const r = await fetch(`https://www.googleapis.com/calendar/v3/calendars/primary/events?${q}`, {
+      headers: { Authorization: `Bearer ${t.access_token}` },
+      cache: "no-store",
+    })
+    const j = (await r.json()) as {
+      items?: Array<{
+        id: string
+        status?: string
+        summary?: string
+        description?: string
+        location?: string
+        start?: { dateTime?: string; date?: string }
+        end?: { dateTime?: string; date?: string }
+      }>
+      nextPageToken?: string
+      error?: { message?: string }
+    }
+    if (!r.ok) throw new Error(j.error?.message || `Calendar ${r.status}`)
+    for (const e of j.items ?? []) {
+      if (e.status === "cancelled") continue
+      const inicio = e.start?.dateTime ?? (e.start?.date ? `${e.start.date}T00:00:00-03:00` : null)
+      const fin = e.end?.dateTime ?? (e.end?.date ? `${e.end.date}T00:00:00-03:00` : inicio)
+      if (!inicio || !fin) continue
+      out.push({
+        id: e.id,
+        titulo: e.summary || "(sin título)",
+        descripcion: e.description ?? null,
+        inicio,
+        fin,
+        ubicacion: e.location ?? null,
+        todoElDia: !e.start?.dateTime,
+        cuenta: cuenta.google_email,
+      })
+    }
+    if (!j.nextPageToken) break
+    pageToken = j.nextPageToken
+  }
+  return out
+}
+
+export async function emailsConectados(): Promise<Array<{ email: string; scope: string }>> {
+  const supabase = await createAdminClient()
+  const { data } = await supabase.from("ap_google_cuentas").select("email, scope")
+  return (data ?? []) as Array<{ email: string; scope: string }>
 }

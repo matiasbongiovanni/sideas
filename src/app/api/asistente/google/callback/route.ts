@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
     const c = await canjearCodigo(code)
     if (!c.scope.includes("gmail.send")) return pagina("Falta el permiso", "No se otorgó el permiso para enviar correos. Volvé a intentar y dejá tildado ese permiso.", false)
     await guardarCuenta(st.email, c)
-    const r = pagina("Gmail conectado", `Listo${c.googleEmail ? `: ${c.googleEmail}` : ""}. Ya podés pedirle a la Secretaria que envíe mails por vos. Cerrá esta ventana y volvé a WhatsApp.`, true)
+    const r = pagina("Gmail conectado", `Listo${c.googleEmail ? `: ${c.googleEmail}` : ""}. Ya podés pedirle a la Secretaria que envíe mails por vos, y tu calendario se sincroniza en el panel. Cerrá esta ventana y volvé a WhatsApp.`, true)
     r.headers.append("Set-Cookie", "ap_g_nonce=; Max-Age=0; Path=/api/asistente/google; Secure; HttpOnly; SameSite=Lax")
     return r
   } catch (e) {

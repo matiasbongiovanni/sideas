@@ -1,5 +1,6 @@
 import { loginZabbix } from "@/lib/portal/zabbix-auth"
 import { loginInventory } from "@/lib/portal/inventory-auth"
+import { headersHaciaDestino } from "@/lib/portal/upstream-headers"
 import { portalKey, type PortalEndpoint, type PortalCredential } from "@/lib/portal/queries"
 
 // ── Session cache (in-memory, best-effort — browser cookie is authoritative) ──
@@ -42,7 +43,8 @@ export async function getUpstreamCookie(
   userId: string | null,
   cred: PortalCredential | null
 ): Promise<string | null> {
-  if (endpoint.auth_mode === "none" || !cred) return null
+  // El tablero no abre sesión: se autentica en cada pedido (ver grafana.ts)
+  if (endpoint.type === "tablero" || endpoint.auth_mode === "none" || !cred) return null
   const key = cacheKey(endpoint.id, userId)
   const cached = getCachedCookie(key)
   if (cached) return cached
@@ -63,11 +65,6 @@ export async function getUpstreamCookie(
 const STRIP_RESPONSE_HEADERS = new Set([
   "content-encoding", "content-length", "transfer-encoding",
   "x-frame-options", "content-security-policy",
-])
-
-const STRIP_REQUEST_HEADERS = new Set([
-  "host", "connection", "keep-alive", "upgrade", "te", "trailers",
-  "transfer-encoding", "accept-encoding",
 ])
 
 function rewriteSetCookie(raw: string, portalType: string): string {
@@ -196,13 +193,8 @@ export async function proxyRequest({
   const reqUrl = new URL(request.url)
   const targetUrl = `${endpoint.base_url}${upstreamPath}${reqUrl.search}`
 
-  // Build forward headers
-  const forwardHeaders: Record<string, string> = {}
-  request.headers.forEach((value, key) => {
-    if (!STRIP_REQUEST_HEADERS.has(key.toLowerCase())) {
-      forwardHeaders[key] = value
-    }
-  })
+  // Build forward headers (lista blanca: la sesión de SIDEAS nunca sale hacia el destino)
+  const forwardHeaders = headersHaciaDestino(request.headers, endpoint.type)
   forwardHeaders["accept-encoding"] = "identity"
   if (endpoint.type === "inventario" || endpoint.type === "zabbix") {
     forwardHeaders["accept-language"] = "es-AR,es;q=0.9"
@@ -219,7 +211,7 @@ export async function proxyRequest({
   if (!browserHasSession && cookie) {
     forwardHeaders["cookie"] = cookie
   }
-  // else: browser cookies already in forwardHeaders from forEach above
+  // else: forwardHeaders already carries the upstream cookies sent by the browser
 
   const fetchOptions: RequestInit = {
     method: request.method,

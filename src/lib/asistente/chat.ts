@@ -42,23 +42,73 @@ export async function getChatPersona(id: string): Promise<ChatPersona | null> {
   return (data as ChatPersona | null) ?? null
 }
 
-/** Mensajes de una persona: los que vinieron por su email (web) o por su teléfono (WhatsApp). */
+type KapsoMsg = {
+  id: string
+  type?: string
+  timestamp?: string
+  text?: { body?: string }
+  kapso?: { direction?: string; phone_number?: string; content?: string | null }
+}
+
+/** WhatsApp desde Kapso (fuente de verdad del canal). Lanza si no hay config o Kapso falla. */
+async function getMensajesKapso(telefonoNorm: string, limite: number): Promise<ChatMensaje[]> {
+  const key = process.env.KAPSO_API_KEY
+  const pnid = process.env.KAPSO_PHONE_NUMBER_ID
+  if (!key || !pnid) throw new Error("Kapso no configurado")
+  const out: ChatMensaje[] = []
+  let after = ""
+  for (let pagina = 0; pagina < 5 && out.length < limite; pagina += 1) {
+    const q = new URLSearchParams({ phone_number_id: pnid, conversation_phone_number: telefonoNorm, per_page: "100" })
+    if (after) q.set("after", after)
+    const r = await fetch(`https://api.kapso.ai/platform/v1/whatsapp/messages?${q}`, {
+      headers: { "X-API-Key": key },
+      cache: "no-store",
+      signal: AbortSignal.timeout(15000),
+    })
+    if (!r.ok) throw new Error(`Kapso ${r.status}`)
+    const j = (await r.json()) as { data?: KapsoMsg[]; paging?: { cursors?: { after?: string | null }; next?: string | null } }
+    for (const m of j.data ?? []) {
+      const tel = normalizarTelefono(m.kapso?.phone_number)
+      if (tel && tel !== telefonoNorm) continue
+      const texto = m.text?.body ?? m.kapso?.content ?? (m.type ? `[${m.type}]` : "")
+      if (!texto) continue
+      out.push({
+        id: m.id,
+        canal: "whatsapp",
+        rol: m.kapso?.direction === "outbound" ? "bot" : "usuario",
+        contenido: texto,
+        creado_en: new Date(Number(m.timestamp ?? 0) * 1000).toISOString(),
+      })
+    }
+    after = j.paging?.next ? (j.paging.cursors?.after ?? "") : ""
+    if (!after) break
+  }
+  return out
+}
+
+/** Mensajes de una persona: web (por su email, en base) + WhatsApp (de Kapso; si falla, lo guardado en base). */
 export async function getMensajesDePersona(persona: ChatPersona, limite = 500): Promise<ChatMensaje[]> {
-  const filtros: string[] = []
   const email = normalizarEmail(persona.email)
+  const supabase = await createAdminClient()
+  let query = supabase.from("ap_chat_mensajes").select("id, canal, rol, contenido, creado_en")
+  const filtros: string[] = []
   if (email) filtros.push(`email.eq.${email}`)
   if (persona.telefono_norm) filtros.push(`telefono_norm.eq.${persona.telefono_norm}`)
   if (filtros.length === 0) return []
-
-  const supabase = await createAdminClient()
-  const { data, error } = await supabase
-    .from("ap_chat_mensajes")
-    .select("id, canal, rol, contenido, creado_en")
-    .or(filtros.join(","))
-    .order("creado_en", { ascending: true })
-    .limit(limite)
+  query = query.or(filtros.join(","))
+  const { data, error } = await query.order("creado_en", { ascending: true }).limit(limite)
   if (error) throw error
-  return (data ?? []) as ChatMensaje[]
+  let mensajes = (data ?? []) as ChatMensaje[]
+
+  if (persona.telefono_norm) {
+    try {
+      const wa = await getMensajesKapso(persona.telefono_norm, limite)
+      mensajes = [...mensajes.filter((m) => m.canal !== "whatsapp"), ...wa]
+    } catch (e) {
+      console.error("[asistente/chat] Kapso no disponible, uso lo guardado", e)
+    }
+  }
+  return mensajes.sort((a, b) => a.creado_en.localeCompare(b.creado_en)).slice(-limite)
 }
 
 /** Guarda un mensaje. Nunca debe romper el chat: los errores se tragan. */

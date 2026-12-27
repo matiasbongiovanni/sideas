@@ -5,7 +5,8 @@ import { NextIntlClientProvider, hasLocale } from "next-intl"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 import Script from "next/script"
 import "../globals.css"
-import { localBusinessJsonLd } from "@/lib/seo"
+import { organizationJsonLd, websiteJsonLd } from "@/lib/seo"
+import JsonLd from "@/components/JsonLd"
 import { METADATA_BASE_URL } from "@/lib/constants"
 import { routing } from "@/i18n/routing"
 
@@ -40,7 +41,7 @@ export async function generateMetadata({
       type: "website",
       images: [{ url: "/og-image.png", width: 1200, height: 630 }],
     },
-    twitter: { card: "summary_large_image" },
+    twitter: { card: "summary_large_image", images: ["/og-image.png"] },
   }
 }
 
@@ -70,10 +71,7 @@ gtag('config', 'G-SR65864PLN');`}
         </Script>
         <NextIntlClientProvider>
           {children}
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }}
-          />
+          <JsonLd data={[organizationJsonLd, websiteJsonLd]} />
         </NextIntlClientProvider>
       </body>
     </html>

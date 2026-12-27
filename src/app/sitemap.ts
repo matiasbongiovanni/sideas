@@ -5,7 +5,10 @@ import { listPublishedNews } from "@/lib/news.server"
 import { routing } from "@/i18n/routing"
 import { getPathname } from "@/i18n/navigation"
 
-type StaticRoute = "/" | "/quienes-somos" | "/servicios" | "/recorrido" | "/proyectos" | "/equipo"
+type StaticRoute = "/" | "/quienes-somos" | "/servicios" | "/recorrido" | "/proyectos" | "/equipo" | "/noticias"
+
+// Fecha real de la última revisión de contenido estático (no `new Date()` en cada request)
+const CONTENT_LAST_MODIFIED = new Date("2026-11-05")
 
 function localizedEntry(
   pathname: StaticRoute,
@@ -13,16 +16,14 @@ function localizedEntry(
 ): MetadataRoute.Sitemap {
   return routing.locales.map((locale) => ({
     url: `${METADATA_BASE_URL}${getPathname({ locale, href: pathname })}`,
-    lastModified: new Date(),
+    lastModified: CONTENT_LAST_MODIFIED,
     changeFrequency: opts.changeFrequency,
     priority: opts.priority,
-    alternates: {
-      languages: Object.fromEntries(
-        routing.locales.map((l) => [l, `${METADATA_BASE_URL}${getPathname({ locale: l, href: pathname })}`])
-      ),
-    },
   }))
 }
+
+// Regenera cada hora para incluir noticias nuevas sin redeploy
+export const revalidate = 3600
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -32,12 +33,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...localizedEntry("/recorrido", { changeFrequency: "monthly", priority: 0.6 }),
     ...localizedEntry("/proyectos", { changeFrequency: "monthly", priority: 0.8 }),
     ...localizedEntry("/equipo", { changeFrequency: "monthly", priority: 0.7 }),
+    ...localizedEntry("/noticias", { changeFrequency: "weekly", priority: 0.7 }),
   ]
 
   const proyectoRoutes: MetadataRoute.Sitemap = routing.locales.flatMap((locale) =>
     getProyectos(locale).map((p) => ({
       url: `${METADATA_BASE_URL}${getPathname({ locale, href: { pathname: "/proyectos/[slug]", params: { slug: p.slug } } })}`,
-      lastModified: new Date(),
+      lastModified: CONTENT_LAST_MODIFIED,
       changeFrequency: "monthly" as const,
       priority: 0.6,
     }))

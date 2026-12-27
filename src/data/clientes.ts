@@ -1,7 +1,7 @@
 import type { Client } from "@/features/marketing/types"
 
 export const clientes: Client[] = [
-  { id: "ingenia", name: "INGENIA S.A.", logo: "/partners/ingenia.png", ratio: 1.85 },
+  { id: "ingenia", name: "INGENIA S.A.", logo: "/partners/ingenia.png", ratio: 1.85, escala: 1.6 },
   { id: "credicor", name: "CREDICOR", logo: "/partners/credicor.webp", ratio: 2 },
   { id: "usina-creativa", name: "Usina Creativa", logo: "/partners/usinacreativa.webp", wide: true, ratio: 5.7 },
   { id: "megamusic", name: "MegaMusic", logo: "/partners/megamusic.webp", ratio: 1 },

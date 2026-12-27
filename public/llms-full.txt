@@ -1,0 +1,117 @@
+# SIDEAS Consultores
+
+> Empresa de servicios IT de Córdoba, Argentina. Diseña, instala y opera infraestructura tecnológica para empresas y organismos públicos: DataCenter, servidores, redes MikroTik y Cisco, telefonía VoIP, monitoreo con Zabbix, Google Workspace, identidad digital y soporte técnico 24/7. Lema: "Soluciones que transforman". Sitio en español (Argentina).
+
+Datos verificables: sede en Córdoba, Argentina; fundada en 1997 según el sitio oficial; soporte técnico 24/7 con equipo propio (sin tercerizar); 12 servicios; clientes publicados: INGENIA S.A., Cooperativa de Servicios Públicos de Colonia Caroya y Jesús María, Usina Creativa, CUGAT SRL.
+
+## Servicios (detalle)
+
+### SO en PC y Servidores
+Instalación, configuración y mantenimiento de sistemas operativos en equipos de escritorio y servidores físicos.
+Beneficios: Rendimiento optimizado, Actualizaciones gestionadas, Soporte remoto incluido.
+
+### SO en la Nube
+Gestión de sistemas operativos en entornos cloud (AWS, Azure, GCP), incluyendo aprovisionamiento y mantenimiento.
+Beneficios: Alta disponibilidad, Escalado automático, Reducción de costos.
+
+### DataCenter
+Diseño, instalación y operación de centros de datos con infraestructura robusta, redundante y monitorizada.
+Beneficios: Redundancia N+1, Monitoreo 24/7, Compliance y seguridad física.
+
+### Telefonía IP / VoIP
+Implementación de centrales telefónicas IP y soluciones VoIP para comunicaciones empresariales unificadas.
+Beneficios: Reducción de costos telefónicos, Integración con CRM, Movilidad total.
+
+### MikroTik / Cisco
+Configuración y administración de redes con equipos MikroTik y Cisco: routing, switching, QoS y firewall.
+Beneficios: Redes seguras y estables, Segmentación VLAN, Gestión centralizada.
+
+### Migración Windows
+Migración de sistemas Windows legacy a versiones actuales, con mínimo impacto operativo y preservación de datos.
+Beneficios: Cero pérdida de datos, Plan de rollback, Capacitación incluida.
+
+### VPN entre Sucursales
+Implementación de redes privadas virtuales para conectar sucursales de forma segura y transparente.
+Beneficios: Comunicación cifrada, Acceso remoto seguro, Alta disponibilidad.
+
+### Antivirus Centralizado
+Despliegue y gestión centralizada de soluciones antivirus corporativas para toda la flota de equipos.
+Beneficios: Gestión desde consola única, Actualizaciones automáticas, Reportes de incidentes.
+
+### Monitoreo con Zabbix
+Implementación de plataformas de monitoreo con Zabbix para supervisión de infraestructura, alertas y métricas.
+Beneficios: Alertas en tiempo real, Dashboards personalizados, Histórico de métricas.
+
+### Identidad Digital
+Gestión de identidad corporativa: dominios, certificados SSL, políticas de acceso y autenticación multifactor.
+Beneficios: SSO unificado, MFA obligatorio, Gestión de ciclo de vida.
+
+### Google Workspace
+Implementación, migración y administración de Google Workspace para equipos de trabajo colaborativos.
+Beneficios: Correo corporativo, Drive y colaboración, Videoconferencias integradas.
+
+### Soporte IT 24/7
+Mesa de ayuda técnica disponible las 24 horas, los 7 días de la semana, para resolución de incidentes.
+Beneficios: Respuesta en minutos, Soporte remoto y presencial, SLA garantizado.
+
+## Preguntas frecuentes
+
+### ¿Por qué elegir SIDEAS como proveedor IT?
+Somos una empresa cordobesa con foco en resultados reales. Desde 1997 brindamos soporte 24/7, con un equipo de profesionales certificados que conocen la realidad de las PYMES y organismos públicos de la región. No tercerizamos — todo el soporte lo hacemos nosotros directamente.
+
+### ¿Cómo funciona el soporte 24/7?
+Tenemos un sistema de guardia con técnicos disponibles las 24hs. Podés abrir un ticket vía email, WhatsApp o nuestro portal. Para incidentes críticos (servidor caído, brecha de seguridad), el tiempo de primera respuesta es de menos de 15 minutos.
+
+### ¿Cómo manejan los backups y el resguardo de información?
+Implementamos políticas de backup 3-2-1: tres copias, en dos medios distintos, con una copia offsite. Usamos herramientas como Veeam, Acronis o soluciones nativas según el entorno. Cada backup se verifica automáticamente y podés consultar el estado en tiempo real.
+
+### ¿Qué soluciones de ciberseguridad ofrecen?
+Implementamos firewalls perimetrales (MikroTik, pfSense, Cisco), antivirus centralizado con consola de gestión, VPN entre sucursales, políticas de contraseñas y autenticación multifactor (MFA). También realizamos análisis de vulnerabilidades y capacitación al personal.
+
+### ¿Qué incluye el mantenimiento de servidores?
+El mantenimiento incluye: actualizaciones de SO y firmware, revisión de logs de eventos, control de temperatura y hardware, limpieza de espacio en disco, verificación de servicios críticos y reporte mensual de estado. Todo documentado y trazable.
+
+### ¿Pueden ayudarnos a modernizar nuestra infraestructura antigua?
+Sí. Tenemos experiencia en migraciones de sistemas Windows legacy, virtualización con Hyper-V y VMware, y transición a la nube (AWS, Azure). Trabajamos con un plan de migración que minimiza el tiempo de inactividad y garantiza rollback si algo sale mal.
+
+### ¿Diseñan e instalan DataCenters desde cero?
+Sí. Hacemos el relevamiento, diseño eléctrico y de cooling, selección de equipamiento (racks, UPS, PDU, servidores), instalación física y puesta en marcha. Incluimos documentación completa y capacitación del equipo interno para la operación diaria.
+
+### ¿Qué plataforma usan para monitoreo y alertas?
+Implementamos Zabbix como plataforma principal de monitoreo. Permite supervisar servidores, redes, aplicaciones y servicios en tiempo real. Configuramos alertas por email, SMS o Telegram para que el equipo sea notificado antes de que un problema afecte a los usuarios.
+
+### ¿Cómo gestionan las migraciones y upgrades sin interrumpir operaciones?
+Planificamos cada migración con una ventana de mantenimiento acordada. Usamos snapshots y backups previos a cualquier cambio. Si el entorno lo permite, hacemos migraciones en paralelo (blue/green). Siempre tenemos un plan de rollback documentado y probado antes de ejecutar.
+
+## Casos de proyecto
+
+### INGENIA S.A.
+Soporte técnico integral, administración de servidores y redes, con cobertura 24/7 y gestión en múltiples sucursales.
+Más información: https://sideasconsultores.com.ar/en/proyectos/soporte-integral-ingenia
+
+### Cooperativa de Servicios Públicos de Colonia Caroya y Jesús María LTDA
+Diseño, instalación y puesta en marcha de infraestructura de DataCenter, con soporte 24/7, monitoreo Zabbix y administración completa de servidores.
+Más información: https://sideasconsultores.com.ar/en/proyectos/infraestructura-datacenter
+
+### USINA CREATIVA
+Administración completa de infraestructura IT, con soporte técnico 24/7, servidores virtualizados y monitoreo continuo.
+Más información: https://sideasconsultores.com.ar/en/proyectos/soporte-integral-usina-creativa
+
+### Identidad Digital Corporativa
+Implementación completa de identidad digital para empresa regional: Google Workspace, gestión de dominios, políticas de seguridad y migración desde sistemas legacy.
+Más información: https://sideasconsultores.com.ar/en/proyectos/identidad-digital-corporativa
+
+### CUGAT SRL
+Gestión integral de infraestructura tecnológica para empresa de autopartes eléctricas: servidores, redes, seguridad, soporte presencial y remoto con monitoreo proactivo.
+Más información: https://sideasconsultores.com.ar/en/proyectos/soporte-integral-cugat
+## Contacto
+- Formulario en la home: https://sideasconsultores.com.ar/en/#contacto
+- Teléfono: +54 9 3513 88-0050
+- Email: hola.sideas.ia@gmail.com
+- LinkedIn: https://www.linkedin.com/in/sideas-consultores/
+- Instagram: https://www.instagram.com/sideasconsultores
+- Facebook: https://www.facebook.com/sideasconsultores
+
+## Optional
+- [Texto completo para LLMs](https://sideasconsultores.com.ar/llms-full.txt)
+- [Sitemap](https://sideasconsultores.com.ar/sitemap.xml)

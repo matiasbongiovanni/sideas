@@ -18,6 +18,13 @@ const initialState: LoginState = { error: null }
 export default function Login() {
   const [currentSlide, setCurrentSlide] = useState(0)
   const [state, formAction, pending] = useActionState(login, initialState)
+  // Nuevo login = el dashboard vuelve a mostrar el overlay de precarga (staff)
+  useEffect(() => {
+    try {
+      sessionStorage.removeItem("sideas_portales_precargados")
+    } catch {}
+  }, [])
+
   // Lógica del slider automático
   useEffect(() => {
     const timer = setInterval(() => {

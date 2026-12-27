@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { Trash2 } from "lucide-react"
+import { requireAsistenteSession } from "@/lib/asistente/auth"
 import { getChatPersonas, getChatPersona, getMensajesDePersona } from "@/lib/asistente/chat"
 import { crearChatPersona, eliminarChatPersona } from "@/lib/asistente/actions"
 
@@ -11,7 +12,11 @@ const input =
 export default async function ChatPage({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
   const { p } = await searchParams
   const personas = await getChatPersonas()
-  const persona = p ? await getChatPersona(p) : null
+  const session = await requireAsistenteSession()
+  const miEmail = session?.user.email?.toLowerCase() ?? ""
+  const persona = p
+    ? await getChatPersona(p)
+    : (personas.find((x) => x.email.toLowerCase() === miEmail) ?? personas[0] ?? null)
   const mensajes = persona ? await getMensajesDePersona(persona) : []
 
   return (

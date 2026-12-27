@@ -3,8 +3,10 @@ import Image from "next/image"
 import { notFound } from "next/navigation"
 import { getTranslations } from "next-intl/server"
 import { Link } from "@/i18n/navigation"
+import { pageMetadata, articleJsonLd, breadcrumbJsonLd, localizedPath } from "@/lib/seo"
+import JsonLd from "@/components/JsonLd"
 import { getPublishedNewsBySlug, listPublishedNews } from "@/lib/news.server"
-import { formatNewsDate, NEWS_DEFAULT_COVER } from "@/lib/news"
+import { formatNewsDate, getExcerpt, NEWS_DEFAULT_COVER } from "@/lib/news"
 import type { NewsPost } from "@/lib/news"
 import NewsCard from "@/features/blog/components/NewsCard"
 
@@ -22,7 +24,7 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params
+  const { locale, slug } = await params
   let post = null
 
   try {
@@ -32,10 +34,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   if (!post) return {}
-  return {
-    title: `${post.title} | SIDEAS Consultores`,
-    description: post.excerpt ?? undefined,
-  }
+  return pageMetadata({
+    locale,
+    path: `/noticias/${slug}`,
+    title: post.title, // el template del layout agrega "| SIDEAS Consultores"
+    description: getExcerpt(post, 160),
+    type: "article",
+    image: post.cover_image_url,
+    publishedTime: post.published_at,
+    modifiedTime: post.updated_at,
+  })
 }
 
 export const dynamic = "force-dynamic"
@@ -66,6 +74,25 @@ export default async function NoticiaDetalle({ params }: Props) {
 
   return (
     <main className="bg-[#f8fafc] pt-28 pb-24">
+      <JsonLd
+        data={[
+          articleJsonLd({
+            locale,
+            slug,
+            title: post.title,
+            description: getExcerpt(post, 160),
+            image: post.cover_image_url,
+            author: post.author_name,
+            publishedAt: post.published_at,
+            updatedAt: post.updated_at,
+          }),
+          breadcrumbJsonLd([
+            { name: "Inicio", path: localizedPath(locale) },
+            { name: "Noticias", path: localizedPath(locale, "/noticias") },
+            { name: post.title, path: localizedPath(locale, `/noticias/${slug}`) },
+          ]),
+        ]}
+      />
       <article className="mx-auto max-w-4xl px-6 lg:px-8">
         {/* Breadcrumb */}
         <nav className="mb-8 flex items-center gap-2 text-sm text-slate-500 flex-wrap">
