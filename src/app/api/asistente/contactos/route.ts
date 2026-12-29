@@ -82,9 +82,15 @@ export async function POST(req: NextRequest) {
   }
 
   if (existenteId) {
+    // Solo se tocan los campos enviados: guardar por teléfono no borra el email ni las notas.
+    const cambios: Record<string, unknown> = { nombre, ultima_interaccion: payload.ultima_interaccion }
+    if (telefono) cambios.telefono = telefono
+    if (email) cambios.email = email
+    if (body.notas !== undefined) cambios.notas = payload.notas
+
     const { data, error } = await supabase
       .from("ap_contactos")
-      .update(payload)
+      .update(cambios)
       .eq("id", existenteId)
       .select()
       .single()

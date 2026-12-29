@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { requireAsistenteSession } from "@/lib/asistente/auth"
 import { registrarMensajeChat } from "@/lib/asistente/chat"
 
-export const maxDuration = 60
+export const maxDuration = 180
 
 export async function POST(req: NextRequest) {
   const session = await requireAsistenteSession()
@@ -36,9 +36,9 @@ export async function POST(req: NextRequest) {
   try {
     n8nRes = await fetch(webhookUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "x-api-key": process.env.ASISTENTE_N8N_API_KEY ?? "" },
       body: JSON.stringify({ mensaje, sessionId, usuario: session.user.email }),
-      signal: AbortSignal.timeout(45000),
+      signal: AbortSignal.timeout(160000),
     })
   } catch {
     return NextResponse.json({ error: "No se pudo contactar al agente n8n" }, { status: 502 })

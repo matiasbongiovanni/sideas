@@ -68,6 +68,39 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true })
   }
 
+  // Edición por id: solo se tocan los campos enviados, lo omitido se conserva.
+  if (body.id && !body.fuente_externa_id) {
+    const cambios: Record<string, unknown> = { actualizado_en: new Date().toISOString() }
+    if (body.titulo !== undefined) {
+      const titulo = String(body.titulo ?? "").trim()
+      if (!titulo) return NextResponse.json({ error: "titulo no puede quedar vacío" }, { status: 400 })
+      cambios.titulo = titulo
+    }
+    if (body.inicio !== undefined || body.fin !== undefined) {
+      if (!body.inicio || !body.fin) {
+        return NextResponse.json({ error: "para cambiar el horario mandá inicio y fin juntos" }, { status: 400 })
+      }
+      cambios.inicio = String(body.inicio)
+      cambios.fin = String(body.fin)
+    }
+    if (body.descripcion !== undefined) cambios.descripcion = body.descripcion ? String(body.descripcion) : null
+    if (body.ubicacion !== undefined) cambios.ubicacion = body.ubicacion ? String(body.ubicacion) : null
+
+    const { data, error } = await supabase
+      .from("ap_eventos")
+      .update(cambios)
+      .eq("id", String(body.id))
+      .select()
+      .single()
+
+    if (error) {
+      console.error("PATCH /api/asistente/eventos", error)
+      return NextResponse.json({ error: "No se pudo actualizar el evento" }, { status: 500 })
+    }
+    after(() => emitirEvento("evento.actualizado", data))
+    return NextResponse.json(data)
+  }
+
   const titulo = String(body.titulo ?? "").trim()
   const inicio = String(body.inicio ?? "").trim()
   const fin = String(body.fin ?? "").trim()
@@ -96,22 +129,6 @@ export async function POST(req: NextRequest) {
     if (error) {
       console.error("UPSERT /api/asistente/eventos", error)
       return NextResponse.json({ error: "No se pudo guardar el evento" }, { status: 500 })
-    }
-    after(() => emitirEvento("evento.actualizado", data))
-    return NextResponse.json(data)
-  }
-
-  if (body.id) {
-    const { data, error } = await supabase
-      .from("ap_eventos")
-      .update(payload)
-      .eq("id", String(body.id))
-      .select()
-      .single()
-
-    if (error) {
-      console.error("PATCH /api/asistente/eventos", error)
-      return NextResponse.json({ error: "No se pudo actualizar el evento" }, { status: 500 })
     }
     after(() => emitirEvento("evento.actualizado", data))
     return NextResponse.json(data)

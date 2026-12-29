@@ -51,29 +51,30 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "JSON inválido" }, { status: 400 })
   }
 
-  const titulo = String(body.titulo ?? "").trim()
-  if (!titulo) {
-    return NextResponse.json({ error: "titulo es obligatorio" }, { status: 400 })
-  }
-
-  const estado = ESTADOS.includes(String(body.estado)) ? String(body.estado) : "pendiente"
-  const prioridad = PRIORIDADES.includes(String(body.prioridad)) ? String(body.prioridad) : "normal"
-
-  const payload = {
-    titulo,
-    descripcion: body.descripcion ? String(body.descripcion) : null,
-    estado,
-    prioridad,
-    fecha_limite: body.fecha_limite ? String(body.fecha_limite) : null,
-    actualizado_en: new Date().toISOString(),
-  }
-
   const supabase = await createAdminClient()
 
+  // Edición: solo se tocan los campos enviados, lo omitido se conserva.
   if (body.id) {
+    const cambios: Record<string, unknown> = { actualizado_en: new Date().toISOString() }
+    if (body.titulo !== undefined) {
+      const titulo = String(body.titulo ?? "").trim()
+      if (!titulo) return NextResponse.json({ error: "titulo no puede quedar vacío" }, { status: 400 })
+      cambios.titulo = titulo
+    }
+    if (body.estado !== undefined) {
+      if (!ESTADOS.includes(String(body.estado))) return NextResponse.json({ error: "estado inválido" }, { status: 400 })
+      cambios.estado = String(body.estado)
+    }
+    if (body.prioridad !== undefined) {
+      if (!PRIORIDADES.includes(String(body.prioridad))) return NextResponse.json({ error: "prioridad inválida" }, { status: 400 })
+      cambios.prioridad = String(body.prioridad)
+    }
+    if (body.descripcion !== undefined) cambios.descripcion = body.descripcion ? String(body.descripcion) : null
+    if (body.fecha_limite !== undefined) cambios.fecha_limite = body.fecha_limite ? String(body.fecha_limite) : null
+
     const { data, error } = await supabase
       .from("ap_tareas")
-      .update(payload)
+      .update(cambios)
       .eq("id", String(body.id))
       .select()
       .single()
@@ -84,6 +85,20 @@ export async function POST(req: NextRequest) {
     }
     after(() => emitirEvento("tarea.actualizada", data))
     return NextResponse.json(data)
+  }
+
+  const titulo = String(body.titulo ?? "").trim()
+  if (!titulo) {
+    return NextResponse.json({ error: "titulo es obligatorio" }, { status: 400 })
+  }
+
+  const payload = {
+    titulo,
+    descripcion: body.descripcion ? String(body.descripcion) : null,
+    estado: ESTADOS.includes(String(body.estado)) ? String(body.estado) : "pendiente",
+    prioridad: PRIORIDADES.includes(String(body.prioridad)) ? String(body.prioridad) : "normal",
+    fecha_limite: body.fecha_limite ? String(body.fecha_limite) : null,
+    actualizado_en: new Date().toISOString(),
   }
 
   const { data, error } = await supabase.from("ap_tareas").insert(payload).select().single()

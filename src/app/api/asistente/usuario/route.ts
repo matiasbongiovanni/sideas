@@ -36,9 +36,23 @@ export async function PATCH(req: NextRequest) {
   const payload: Record<string, unknown> = { actualizado_en: new Date().toISOString() }
   if (body.nombre) payload.nombre = String(body.nombre)
   if (body.zona_horaria) payload.zona_horaria = String(body.zona_horaria)
-  if (body.preferencias && typeof body.preferencias === "object") payload.preferencias = body.preferencias
 
   const supabase = await createAdminClient()
+
+  // Las preferencias se suman a las guardadas; una clave en null se borra.
+  if (body.preferencias && typeof body.preferencias === "object" && !Array.isArray(body.preferencias)) {
+    const { data: actual, error: errorLectura } = await supabase
+      .from("ap_usuario")
+      .select("preferencias")
+      .eq("id", "mati")
+      .single()
+    if (errorLectura) {
+      console.error("PATCH /api/asistente/usuario", errorLectura)
+      return NextResponse.json({ error: "No se pudo leer el perfil" }, { status: 500 })
+    }
+    const mezcla = { ...((actual?.preferencias as Record<string, unknown>) ?? {}), ...body.preferencias }
+    payload.preferencias = Object.fromEntries(Object.entries(mezcla).filter(([, v]) => v !== null))
+  }
   const { data, error } = await supabase.from("ap_usuario").update(payload).eq("id", "mati").select().single()
 
   if (error) {
