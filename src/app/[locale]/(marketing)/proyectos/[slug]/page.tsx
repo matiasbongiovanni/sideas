@@ -3,6 +3,8 @@ import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { getTranslations } from "next-intl/server"
 import { Link } from "@/i18n/navigation"
+import { pageMetadata, breadcrumbJsonLd, localizedPath } from "@/lib/seo"
+import JsonLd from "@/components/JsonLd"
 import { getProyectos } from "@/data/proyectos"
 
 // ─── Static Generation (Next.js best practice) ────────────────────────────────
@@ -17,10 +19,12 @@ export async function generateMetadata({
   const { locale, slug } = await params
   const project = getProyectos(locale).find((p) => p.slug === slug)
   if (!project) return {}
-  return {
-    title: `${project.title} — SIDEAS Proyectos`,
-    description: project.challenge,
-  }
+  return pageMetadata({
+    locale,
+    path: `/proyectos/${slug}`,
+    title: `${project.title} — caso de proyecto IT`,
+    description: project.description,
+  })
 }
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
@@ -38,6 +42,13 @@ export default async function ProyectoDetalle({ params }: PageProps) {
 
   return (
     <main className="min-h-screen bg-[#0A0F1E] selection:bg-blue-500/30 selection:text-white">
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Inicio", path: localizedPath(locale) },
+          { name: "Clientes y proyectos", path: localizedPath(locale, "/proyectos") },
+          { name: project.title, path: localizedPath(locale, `/proyectos/${slug}`) },
+        ])}
+      />
 
       {/* ── Noise texture overlay ── */}
       <div

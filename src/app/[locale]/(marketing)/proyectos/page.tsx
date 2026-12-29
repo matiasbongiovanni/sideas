@@ -1,4 +1,6 @@
 import type { Metadata } from "next"
+import { pageMetadata, breadcrumbJsonLd, localizedPath } from "@/lib/seo"
+import JsonLd from "@/components/JsonLd"
 import Image from "next/image"
 import { getTranslations } from "next-intl/server"
 import { useLocale, useTranslations } from "next-intl"
@@ -13,10 +15,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
     const { locale } = await params
     const t = await getTranslations({ locale, namespace: "Proyectos" })
-    return {
-        title: t("metaTitle"),
-        description: t("metaDescription"),
-    }
+    return pageMetadata({
+    locale,
+    path: "/proyectos",
+    title: t("metaTitle"),
+    description: t("metaDescription"),
+    absoluteTitle: true,
+  })
 }
 
 export default function Proyectos() {
@@ -25,6 +30,12 @@ export default function Proyectos() {
     const proyectos = getProyectos(locale)
     return (
         <main className="min-h-screen flex flex-col font-sans">
+            <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Inicio", path: localizedPath(locale) },
+          { name: "Clientes y proyectos", path: localizedPath(locale, "/proyectos") },
+        ])}
+      />
             <Navbar />
 
             <section className="relative bg-slate-950 pt-40 pb-24 lg:pt-48 lg:pb-32 overflow-hidden shrink-0">

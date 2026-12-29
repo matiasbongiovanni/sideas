@@ -5,7 +5,21 @@ import type { SupabaseClient } from "@supabase/supabase-js"
 // código en esta sesión; "configurar" = todavía no dio de alta su app autenticadora.
 export type EstadoMfa = "ok" | "verificar" | "configurar"
 
+// Cuentas exentas de 2FA (env MFA_EXENTOS, emails separados por coma). Uso: cuenta
+// personal de demo/operación. Vacío = nadie exento.
+function esExento(email: string | null | undefined) {
+  if (!email) return false
+  // MFA_EXENTOS_TEMP: exenciones temporales de prueba (borrar la variable al terminar)
+  return `${process.env.MFA_EXENTOS ?? ""},${process.env.MFA_EXENTOS_TEMP ?? ""}`
+    .split(/[,;]+/)
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean)
+    .includes(email.trim().toLowerCase())
+}
+
 export async function estadoMfa(supabase: Pick<SupabaseClient, "auth">): Promise<EstadoMfa> {
+  const { data: u } = await supabase.auth.getUser()
+  if (esExento(u?.user?.email)) return "ok"
   const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
   // Fail closed: ante cualquier error se exige el código
   if (error || !data) return "verificar"

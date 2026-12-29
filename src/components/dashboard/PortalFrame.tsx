@@ -7,10 +7,12 @@ const LOAD_TIMEOUT_MS = 20_000
 type Props = {
   src: string
   title: string
-  onReady?: () => void
+  // Se llama una vez cuando el portal terminó de cargar o falló (sirve para la cola de precarga)
+  onSettled?: () => void
+  timeoutMs?: number
 }
 
-export function PortalFrame({ src, title, onReady }: Props) {
+export function PortalFrame({ src, title, onSettled, timeoutMs = LOAD_TIMEOUT_MS }: Props) {
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading")
   const iframeRef = useRef<HTMLIFrameElement>(null)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -18,16 +20,23 @@ export function PortalFrame({ src, title, onReady }: Props) {
   useEffect(() => {
     timerRef.current = setTimeout(() => {
       if (status === "loading") setStatus("error")
-    }, LOAD_TIMEOUT_MS)
+    }, timeoutMs)
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current)
     }
-  }, [status])
+  }, [status, timeoutMs])
+
+  const settledRef = useRef(false)
+  useEffect(() => {
+    if (status !== "loading" && !settledRef.current) {
+      settledRef.current = true
+      onSettled?.()
+    }
+  }, [status, onSettled])
 
   function handleLoad() {
     if (timerRef.current) clearTimeout(timerRef.current)
     setStatus("ready")
-    onReady?.()
   }
 
   function handleError() {

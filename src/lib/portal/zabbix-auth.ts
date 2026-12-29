@@ -77,8 +77,12 @@ export async function loginZabbix(baseUrl: string, user: string, pass: string): 
     (c) => c.startsWith("zbx_session") || c.startsWith("zbx_sessionid")
   )
 
-  if (!hasSession) {
-    console.error("[zabbix-auth] login fallido. POST status:", res.status, "enter value usado:", enterValue, "cookies:", sessionCookies)
+  // Zabbix 7.4 manda zbx_session también cuando rechaza el login (sesión anónima,
+  // responde 200 con el formulario). Solo el redirect indica que entró.
+  const redirigio = res.status >= 300 && res.status < 400
+
+  if (!hasSession || !redirigio) {
+    console.error("[zabbix-auth] login fallido. POST status:", res.status, "enter value usado:", enterValue)
     throw new ZabbixAuthError("Login a Zabbix fallido: sin cookie de sesión", "invalid_credentials")
   }
 

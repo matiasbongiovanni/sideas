@@ -20,8 +20,8 @@
     "badge": "Infraestructura IT · Córdoba",
     "title1": "Tu infraestructura,",
     "title2": "funcionando",
-    "title3": "y a la vista",
-    "subtitle": "Monitoreo, soporte y continuidad 24/7",
+    "title3": "y siempre visible",
+    "subtitle": "En tiempo real, anticipándote a los problemas",
     "locationLabel": "ESTAMOS EN:",
     "growingNote": "...y seguimos creciendo.",
     "bullet2": "Soporte 24/7 con ingenieros que conocen tu red",
@@ -124,7 +124,7 @@
     "badge": "Quiénes Somos",
     "titlePrefix": "Tu socio tecnológico",
     "titleHighlight": "de confianza",
-    "paragraph1": "En SIDEAS nos especializamos en brindar soluciones integrales de infraestructura tecnológica. Nuestro equipo de profesionales está comprometido con la excelencia y la innovación constante.",
+    "paragraph1": "SIDEAS Consultores es una empresa de servicios IT de Córdoba, Argentina, que diseña, instala y opera infraestructura tecnológica: servidores y DataCenter, redes MikroTik y Cisco, telefonía VoIP, monitoreo con Zabbix, Google Workspace y soporte técnico 24/7 para empresas y organismos públicos.",
     "paragraph2": "Trabajamos con las últimas tecnologías para garantizar que tu empresa cuente con sistemas confiables, seguros y escalables que impulsen tu crecimiento.",
     "cta": "Conocenos más",
     "statFounding": "Año de fundación",
@@ -133,9 +133,10 @@
     "statServices": "Servicios IT"
   },
   "Servicios": {
-    "metaTitle": "Servicios IT | SIDEAS Consultores",
+    "metaTitle": "Servicios IT en Córdoba | SIDEAS Consultores",
     "metaDescription": "12 servicios de infraestructura tecnológica: DataCenter, VoIP, MikroTik, Zabbix, Google Workspace, identidad digital y más. Soporte 24/7 en Córdoba, Argentina.",
     "badge": "Catálogo de Servicios IT",
+    "definition": "SIDEAS ofrece 12 servicios de infraestructura IT en Córdoba, Argentina: sistemas operativos en PC, servidores y nube, DataCenter, telefonía VoIP, redes MikroTik y Cisco, VPN entre sucursales, antivirus centralizado, monitoreo con Zabbix, identidad digital, Google Workspace y soporte técnico 24/7.",
     "titlePrefix": "Infraestructura robusta",
     "titleHighlight": "para tu negocio",
     "subtitle": "Explorá nuestras áreas de especialización y descubrí cómo podemos optimizar el rendimiento y la seguridad de tu empresa."
@@ -154,7 +155,7 @@
     "metaDescription": "Más de 30 años acompañando la evolución tecnológica de las organizaciones: el recorrido de SIDEAS Consultores."
   },
   "Proyectos": {
-    "metaTitle": "Clientes | SIDEAS Consultores",
+    "metaTitle": "Clientes y proyectos IT | SIDEAS Consultores",
     "metaDescription": "Clientes y proyectos IT de SIDEAS: soluciones de infraestructura, agentes IA, automatización y más para empresas argentinas.",
     "titlePrefix": "Nuestros",
     "titleBold": "Clientes",
@@ -213,7 +214,7 @@
     "leerMas": "Leer más"
   },
   "HomePage": {
-    "metaTitle": "SIDEAS Consultores | Infraestructura IT en Córdoba",
+    "metaTitle": "SIDEAS Consultores | Soporte IT 24/7 e Infraestructura en Córdoba",
     "metaDescription": "Empresa de servicios IT en Córdoba, Argentina. DataCenter, soporte 24/7, VoIP, MikroTik, Zabbix, Google Workspace e identidad digital. Desde 1997.",
     "noticiasTitle": "Noticias & Blogs",
     "noticiasKicker1": "Las noticias",
@@ -233,13 +234,13 @@
       "verVideo": "Ver video",
       "cerrar": "Cerrar",
       "zabbixKicker": "Monitoreo Zabbix",
-      "zabbixTitle": "Sabé antes que tu gente",
+      "zabbixTitle": "Toda tu red bajo control, en tiempo real y desde un solo lugar",
       "zabbixText": "Alertas antes de que el usuario note la caída.",
       "inventarioKicker": "Inventario de activos",
-      "inventarioTitle": "Todos tus dispositivos, en un solo lugar",
+      "inventarioTitle": "¿Tenés el control de los equipos de tu empresa?",
       "inventarioText": "Qué equipos tenés, dónde y en qué estado.",
       "ticketeraKicker": "Ticketera",
-      "ticketeraTitle": "Nada se pierde en un WhatsApp",
+      "ticketeraTitle": "Que ningún problema quede sin respuesta",
       "ticketeraText": "Cada pedido con responsable y estado.",
       "ctaFinal": "Quiero esto para mi empresa"
     },

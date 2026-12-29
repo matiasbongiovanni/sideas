@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import { Inter } from "next/font/google"
 import "../globals.css"
-import { localBusinessJsonLd } from "@/lib/seo"
 import { METADATA_BASE_URL } from "@/lib/constants"
 
 const inter = Inter({
@@ -19,6 +18,8 @@ export const metadata: Metadata = {
   description:
     "Empresa de servicios IT en Córdoba, Argentina. DataCenter, soporte 24/7, VoIP, MikroTik, Zabbix, Google Workspace e identidad digital. Desde 1997.",
   metadataBase: new URL(METADATA_BASE_URL),
+  // Zona privada (login, portal, admin, asistente): nunca indexable
+  robots: { index: false, follow: false },
   openGraph: {
     siteName: "SIDEAS Consultores",
     locale: "es_AR",
@@ -37,10 +38,6 @@ export default function InternalRootLayout({
     <html lang="es">
       <body className={`${inter.variable} antialiased`}>
         {children}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }}
-        />
       </body>
     </html>
   )

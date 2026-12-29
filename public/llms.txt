@@ -1,0 +1,47 @@
+# SIDEAS Consultores
+
+> Empresa de servicios IT de Córdoba, Argentina. Diseña, instala y opera infraestructura tecnológica para empresas y organismos públicos: DataCenter, servidores, redes MikroTik y Cisco, telefonía VoIP, monitoreo con Zabbix, Google Workspace, identidad digital y soporte técnico 24/7. Lema: "Soluciones que transforman". Sitio en español (Argentina).
+
+Datos verificables: sede en Córdoba, Argentina; fundada en 1997 según el sitio oficial; soporte técnico 24/7 con equipo propio (sin tercerizar); 12 servicios; clientes publicados: INGENIA S.A., Cooperativa de Servicios Públicos de Colonia Caroya y Jesús María, Usina Creativa, CUGAT SRL.
+
+## Páginas principales
+- [Inicio](https://sideasconsultores.com.ar/en): resumen, demos de monitoreo e inventario, equipo, noticias y preguntas frecuentes.
+- [Servicios](https://sideasconsultores.com.ar/en/servicios): catálogo de los 12 servicios IT con preguntas frecuentes.
+- [Quiénes somos](https://sideasconsultores.com.ar/en/quienes-somos): qué es SIDEAS y cómo trabaja.
+- [Recorrido](https://sideasconsultores.com.ar/en/recorrido): historia y evolución de la empresa.
+- [Clientes y proyectos](https://sideasconsultores.com.ar/en/proyectos): casos de soporte e infraestructura.
+- [Equipo](https://sideasconsultores.com.ar/en/equipo): profesionales de infraestructura, sistemas, redes y desarrollo.
+- [Noticias](https://sideasconsultores.com.ar/en/noticias): artículos sobre infraestructura IT, ciberseguridad, automatización y cloud.
+
+## Servicios
+- SO en PC y Servidores: Instalación, configuración y mantenimiento de sistemas operativos en equipos de escritorio y servidores físicos.
+- SO en la Nube: Gestión de sistemas operativos en entornos cloud (AWS, Azure, GCP), incluyendo aprovisionamiento y mantenimiento.
+- DataCenter: Diseño, instalación y operación de centros de datos con infraestructura robusta, redundante y monitorizada.
+- Telefonía IP / VoIP: Implementación de centrales telefónicas IP y soluciones VoIP para comunicaciones empresariales unificadas.
+- MikroTik / Cisco: Configuración y administración de redes con equipos MikroTik y Cisco: routing, switching, QoS y firewall.
+- Migración Windows: Migración de sistemas Windows legacy a versiones actuales, con mínimo impacto operativo y preservación de datos.
+- VPN entre Sucursales: Implementación de redes privadas virtuales para conectar sucursales de forma segura y transparente.
+- Antivirus Centralizado: Despliegue y gestión centralizada de soluciones antivirus corporativas para toda la flota de equipos.
+- Monitoreo con Zabbix: Implementación de plataformas de monitoreo con Zabbix para supervisión de infraestructura, alertas y métricas.
+- Identidad Digital: Gestión de identidad corporativa: dominios, certificados SSL, políticas de acceso y autenticación multifactor.
+- Google Workspace: Implementación, migración y administración de Google Workspace para equipos de trabajo colaborativos.
+- Soporte IT 24/7: Mesa de ayuda técnica disponible las 24 horas, los 7 días de la semana, para resolución de incidentes.
+
+## Casos de proyecto
+- [INGENIA S.A.](https://sideasconsultores.com.ar/en/proyectos/soporte-integral-ingenia): Soporte técnico integral, administración de servidores y redes, con cobertura 24/7 y gestión en múltiples sucursales.
+- [Cooperativa de Servicios Públicos de Colonia Caroya y Jesús María LTDA](https://sideasconsultores.com.ar/en/proyectos/infraestructura-datacenter): Diseño, instalación y puesta en marcha de infraestructura de DataCenter, con soporte 24/7, monitoreo Zabbix y administración completa de servidores.
+- [USINA CREATIVA](https://sideasconsultores.com.ar/en/proyectos/soporte-integral-usina-creativa): Administración completa de infraestructura IT, con soporte técnico 24/7, servidores virtualizados y monitoreo continuo.
+- [Identidad Digital Corporativa](https://sideasconsultores.com.ar/en/proyectos/identidad-digital-corporativa): Implementación completa de identidad digital para empresa regional: Google Workspace, gestión de dominios, políticas de seguridad y migración desde sistemas legacy.
+- [CUGAT SRL](https://sideasconsultores.com.ar/en/proyectos/soporte-integral-cugat): Gestión integral de infraestructura tecnológica para empresa de autopartes eléctricas: servidores, redes, seguridad, soporte presencial y remoto con monitoreo proactivo.
+
+## Contacto
+- Formulario en la home: https://sideasconsultores.com.ar/en/#contacto
+- Teléfono: +54 9 3513 88-0050
+- Email: hola.sideas.ia@gmail.com
+- LinkedIn: https://www.linkedin.com/in/sideas-consultores/
+- Instagram: https://www.instagram.com/sideasconsultores
+- Facebook: https://www.facebook.com/sideasconsultores
+
+## Optional
+- [Texto completo para LLMs](https://sideasconsultores.com.ar/llms-full.txt)
+- [Sitemap](https://sideasconsultores.com.ar/sitemap.xml)

@@ -1,54 +1,123 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { usePathname } from "next/navigation"
 import { PortalFrame } from "@/components/dashboard/PortalFrame"
 import { portalKey } from "@/lib/portal/keys"
 import type { PortalEndpoint } from "@/lib/portal/queries"
 
-export const FRAME_SRC: Record<PortalEndpoint["type"], string> = {
-  zabbix: "/portal/zabbix/zabbix.php?action=dashboard.view&kiosk=1",
-  inventario: "/portal/inventario/",
+// Ruta dentro del portal según el tipo. Staff: la clave es `<type>--<slug>`.
+function rutaInicial(ep: PortalEndpoint, embebido: boolean): string {
+  if (ep.type === "zabbix") return `zabbix.php?action=dashboard.view${embebido ? "&kiosk=1" : ""}`
+  // Tablero: la ruta del tablero de Grafana, en modo kiosco (sin menú ni perfil)
+  if (ep.type === "tablero") return `${new URL(ep.base_url).pathname.slice(1)}?kiosk`
+  return ""
 }
 
-const OPEN_PATH: Record<PortalEndpoint["type"], string> = {
-  zabbix: "zabbix.php?action=dashboard.view",
-  inventario: "",
-}
-
-// Staff: la clave es `<type>--<slug>`, así que el src se arma con la clave.
 export function frameSrc(ep: PortalEndpoint): string {
-  const sufijo = ep.type === "zabbix" ? "zabbix.php?action=dashboard.view&kiosk=1" : ""
-  return `/portal/${portalKey(ep)}/${sufijo}`
+  return `/portal/${portalKey(ep)}/${rutaInicial(ep, true)}`
 }
 
-// Se monta primero solo el portal activo, así el servicio aparece sin competir con otros.
-// Cuando termina de cargar, los demás portales del usuario se montan de a uno en segundo plano
-// (quedan tapados pero ya cargados, el cambio de pestaña es instantáneo).
-// Con `lazy` (staff, muchos clientes) cada portal se monta recién al visitarlo y después queda cargado.
+// Cuántos portales cargan a la vez en la precarga de staff (evita saturar el navegador y los upstream).
+const PRELOAD_CONCURRENCY = 4
+// Tope de espera del overlay de precarga: pasado esto se muestra todo igual y sigue cargando de fondo.
+const OVERLAY_MAX_MS = 25_000
+const OVERLAY_FLAG = "sideas_portales_precargados"
+
+// Todos los portales se montan al entrar al dashboard y quedan cargados (el activo se ve, el resto
+// tapado), así el cambio de pestaña es instantáneo.
+// Con `lazy` (staff, muchos clientes) se precargan TODOS en cola (PRELOAD_CONCURRENCY a la vez, el
+// activo primero) detrás de un overlay con progreso que se retira cuando terminan.
 export function PortalWorkspace({ endpoints, lazy = false }: { endpoints: PortalEndpoint[]; lazy?: boolean }) {
   const pathname = usePathname()
-  const [visitados, setVisitados] = useState<Set<string>>(new Set())
+  const [montados, setMontados] = useState<Set<string>>(new Set())
+  const [listos, setListos] = useState<Set<string>>(new Set())
+  const [overlayCerrado, setOverlayCerrado] = useState(() => {
+    try {
+      return typeof window !== "undefined" && sessionStorage.getItem(OVERLAY_FLAG) === "1"
+    } catch {
+      return false
+    }
+  })
 
-  // Ajuste de estado durante el render (patrón recomendado por React, sin effect)
-  const actual = endpoints.find((e) => pathname === `/dashboard/${portalKey(e)}` || pathname.startsWith(`/dashboard/${portalKey(e)}/`))
-  if (actual && !visitados.has(actual.id)) setVisitados(new Set(visitados).add(actual.id))
+  const esActivo = (e: PortalEndpoint) =>
+    pathname === `/dashboard/${portalKey(e)}` || pathname.startsWith(`/dashboard/${portalKey(e)}/`)
 
-  const [activoListo, setActivoListo] = useState(false)
+  // Ajuste de estado durante el render (patrón recomendado por React, sin effect):
+  // el portal activo se monta siempre; el resto entra a la cola según los lugares libres.
+  if (lazy) {
+    const next = new Set(montados)
+    const activo = endpoints.find(esActivo)
+    if (activo) next.add(activo.id)
+    let enCarga = [...next].filter((id) => !listos.has(id)).length
+    for (const ep of endpoints) {
+      if (enCarga >= PRELOAD_CONCURRENCY) break
+      if (next.has(ep.id)) continue
+      next.add(ep.id)
+      enCarga++
+    }
+    if (next.size !== montados.size) setMontados(next)
+  }
+
+  const marcarListo = useCallback((id: string) => {
+    setListos((prev) => (prev.has(id) ? prev : new Set(prev).add(id)))
+  }, [])
+
+  const total = endpoints.length
+  const terminado = listos.size >= total
+  const mostrarOverlay = lazy && !overlayCerrado && !terminado
+
+  const cerrarOverlay = useCallback(() => {
+    setOverlayCerrado(true)
+    try {
+      sessionStorage.setItem(OVERLAY_FLAG, "1")
+    } catch {}
+  }, [])
+
+  // Overlay con tope de tiempo
   useEffect(() => {
-    if (lazy || !activoListo) return
-    const timers = endpoints.map((ep, i) =>
-      setTimeout(() => setVisitados((v) => (v.has(ep.id) ? v : new Set(v).add(ep.id))), 800 * (i + 1))
-    )
-    return () => timers.forEach(clearTimeout)
-  }, [lazy, activoListo, endpoints])
+    if (!lazy || overlayCerrado) return
+    const t = setTimeout(cerrarOverlay, OVERLAY_MAX_MS)
+    return () => clearTimeout(t)
+  }, [lazy, overlayCerrado, cerrarOverlay])
+
+  // Al terminar la precarga se recuerda para no volver a mostrar el overlay en recargas de la sesión
+  useEffect(() => {
+    if (!lazy || !terminado) return
+    try {
+      sessionStorage.setItem(OVERLAY_FLAG, "1")
+    } catch {}
+  }, [lazy, terminado])
 
   return (
-    <main className="flex-1 flex flex-col h-full overflow-hidden">
+    <main className="relative flex-1 flex flex-col h-full overflow-hidden">
+      {mostrarOverlay && (
+        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-5 bg-white/95 backdrop-blur-sm">
+          <div className="h-12 w-12 rounded-full border-4 border-slate-200 border-t-[#4398FF] animate-spin" />
+          <div className="text-center">
+            <p className="text-lg font-semibold text-slate-800">Preparando tus portales</p>
+            <p className="mt-1 text-sm text-slate-500">
+              {listos.size} de {total} listos
+            </p>
+          </div>
+          <div className="h-1.5 w-64 overflow-hidden rounded-full bg-slate-200">
+            <div
+              className="h-full rounded-full bg-[#4398FF] transition-all duration-500"
+              style={{ width: `${total ? Math.round((listos.size / total) * 100) : 100}%` }}
+            />
+          </div>
+          <button
+            onClick={cerrarOverlay}
+            className="text-xs font-medium text-slate-400 underline-offset-2 hover:text-slate-600 hover:underline"
+          >
+            Entrar ahora
+          </button>
+        </div>
+      )}
       {endpoints.map((ep) => {
         const key = portalKey(ep)
         const activo = pathname === `/dashboard/${key}` || pathname.startsWith(`/dashboard/${key}/`)
-        if (!visitados.has(ep.id) && !activo) return null
+        if (lazy && !montados.has(ep.id) && !activo) return null
         return (
           <div
             key={ep.id}
@@ -65,7 +134,7 @@ export function PortalWorkspace({ endpoints, lazy = false }: { endpoints: Portal
                 )}
               </div>
               <a
-                href={`/portal/${key}/${OPEN_PATH[ep.type]}`}
+                href={`/portal/${key}/${rutaInicial(ep, false)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition-colors"
@@ -80,7 +149,9 @@ export function PortalWorkspace({ endpoints, lazy = false }: { endpoints: Portal
               <PortalFrame
                 src={frameSrc(ep)}
                 title={ep.client_name ? `${ep.client_name} · ${ep.label}` : ep.label}
-                onReady={activo ? () => setActivoListo(true) : undefined}
+                // Grafana tarda más en su primera carga
+                timeoutMs={ep.type === "tablero" ? 90_000 : undefined}
+                onSettled={() => marcarListo(ep.id)}
               />
             </div>
           </div>

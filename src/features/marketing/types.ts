@@ -33,4 +33,5 @@ export interface Client {
   wide?: boolean
   // ancho/alto del logo ya recortado (sin margen transparente)
   ratio?: number
+  escala?: number
 }

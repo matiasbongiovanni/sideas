@@ -1,4 +1,9 @@
 import type { Metadata } from "next"
+import { pageMetadata, breadcrumbJsonLd, faqJsonLd, servicesJsonLd, localizedPath } from "@/lib/seo"
+import JsonLd from "@/components/JsonLd"
+import FAQ from "@/features/marketing/components/FAQ"
+import { getFaq } from "@/data/faq"
+import { useLocale } from "next-intl"
 import { getTranslations } from "next-intl/server"
 import { useTranslations } from "next-intl"
 import Navbar from "@/features/marketing/components/Navbar"
@@ -11,16 +16,30 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: "Servicios" })
-  return {
+  return pageMetadata({
+    locale,
+    path: "/servicios",
     title: t("metaTitle"),
     description: t("metaDescription"),
-  }
+    absoluteTitle: true,
+  })
 }
 
 export default function ServiciosPage() {
   const t = useTranslations("Servicios")
+  const locale = useLocale()
   return (
     <main className="min-h-screen flex flex-col font-sans bg-white">
+      <JsonLd
+        data={[
+          breadcrumbJsonLd([
+            { name: "Inicio", path: localizedPath(locale) },
+            { name: "Servicios", path: localizedPath(locale, "/servicios") },
+          ]),
+          servicesJsonLd(locale),
+          faqJsonLd(getFaq(locale)),
+        ]}
+      />
       <Navbar />
 
       {/* HERO SECTION OSCURO (El Navbar arranca transparente sobre esto) */}
@@ -45,6 +64,9 @@ export default function ServiciosPage() {
           <p className="text-lg md:text-xl text-slate-400 max-w-2xl mx-auto leading-relaxed">
             {t("subtitle")}
           </p>
+          <p className="mt-4 text-base text-slate-400 max-w-3xl mx-auto leading-relaxed">
+            {t("definition")}
+          </p>
         </div>
 
         {/* Borde curvo para conectar con el blanco */}
@@ -53,6 +75,8 @@ export default function ServiciosPage() {
 
       {/* LISTADO DE SERVICIOS CON FILTROS */}
       <ServiciosInteractivos />
+
+      <FAQ />
 
     </main>
   )

@@ -1,9 +1,10 @@
 import type { Metadata } from "next"
+import { pageMetadata } from "@/lib/seo"
 import Image from "next/image"
 import Link from "next/link"
 import { getTranslations } from "next-intl/server"
 import { useLocale, useTranslations } from "next-intl"
-import { getEquipo } from "@/data/equipo"
+import { getEquipoPorNiveles } from "@/data/equipo"
 
 export async function generateMetadata({
     params,
@@ -12,10 +13,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
     const { locale } = await params
     const t = await getTranslations({ locale, namespace: "Equipo" })
-    return {
-        title: t("metaTitle"),
-        description: t("metaDescription"),
-    }
+    return pageMetadata({
+    locale,
+    path: "/equipo",
+    title: t("metaTitle"),
+    description: t("metaDescription"),
+    absoluteTitle: true,
+  })
 }
 
 function getInitials(name: string) {
@@ -30,7 +34,7 @@ function getInitials(name: string) {
 export default function Equipo() {
     const t = useTranslations("Equipo")
     const locale = useLocale()
-    const equipo = getEquipo(locale)
+    const niveles = getEquipoPorNiveles(locale)
     return (
         <section id="equipo" className="relative py-24 bg-slate-50 overflow-hidden border-t border-slate-200/60">
             {/* Elementos decorativos de fondo sutiles */}
@@ -54,8 +58,10 @@ export default function Equipo() {
                 </div>
 
                 {/* Grid de Tarjetas de Equipo */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 lg:gap-8 justify-items-center">
-                    {equipo.map((member) => (
+                <div className="flex flex-col gap-6 lg:gap-8">
+                  {niveles.map((nivel, i) => (
+                    <div key={i} className="flex flex-wrap justify-center gap-6 lg:gap-8">
+                    {nivel.map((member) => (
                         <div
                             key={member.id}
                             className="group flex flex-col items-center w-full max-w-[280px] bg-white rounded-3xl p-8 pb-6 border border-slate-200 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl hover:border-[#4398FF]/30 hover:shadow-[#4398FF]/5"
@@ -103,14 +109,22 @@ export default function Equipo() {
                                         LinkedIn
                                     </Link>
                                 ) : (
-                                    // Placeholder o mensaje si no hay LinkedIn, para mantener la altura
-                                    <div className="h-9 flex items-center justify-center">
-                                        <span className="text-xs text-slate-400 italic">{t("perfilNoDisponible")}</span>
-                                    </div>
+                                    <span
+                                        aria-disabled="true"
+                                        title="Próximamente"
+                                        className="inline-flex items-center gap-2 rounded-full bg-[#0B3C78]/40 px-5 py-2.5 text-xs font-bold text-white cursor-not-allowed select-none"
+                                    >
+                                        <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24">
+                                            <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
+                                        </svg>
+                                        LinkedIn
+                                    </span>
                                 )}
                             </div>
                         </div>
                     ))}
+                    </div>
+                  ))}
                 </div>
             </div>
         </section>

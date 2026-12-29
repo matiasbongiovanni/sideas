@@ -1,4 +1,7 @@
 import type { Metadata } from "next"
+import { pageMetadata, faqJsonLd } from "@/lib/seo"
+import JsonLd from "@/components/JsonLd"
+import { getFaq } from "@/data/faq"
 import { getTranslations } from "next-intl/server"
 import { Link } from "@/i18n/navigation"
 import Hero from "@/features/marketing/components/Hero"
@@ -22,21 +25,19 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: "HomePage" })
-  return {
+  return pageMetadata({
+    locale,
+    path: "/",
     title: t("metaTitle"),
     description: t("metaDescription"),
-    openGraph: {
-      title: t("metaTitle"),
-      description: t("metaDescription"),
-      url: `https://sideasconsultores.com.ar/${locale}`,
-      images: [{ url: "/og-image.png", width: 1200, height: 630 }],
-    },
-  }
+    absoluteTitle: true,
+  })
 }
 
 export default function Home() {
   return (
     <>
+      <JsonLd data={faqJsonLd(getFaq("es"))} />
       <Hero />
       <BarraCredibilidad />
       <DemosVideos />

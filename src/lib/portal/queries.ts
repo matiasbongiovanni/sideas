@@ -6,7 +6,7 @@ export { portalKey, isStaffRole } from "@/lib/portal/keys"
 export type PortalEndpoint = {
   id: string
   client_id: string
-  type: "inventario" | "zabbix"
+  type: "inventario" | "zabbix" | "tablero"
   label: string
   base_url: string
   auth_mode: "per_user" | "shared" | "none"

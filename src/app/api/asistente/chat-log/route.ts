@@ -6,7 +6,7 @@ export const maxDuration = 15
 
 /**
  * Para n8n (canal WhatsApp): deja constancia de un mensaje del bot.
- * POST { telefono, rol: "usuario" | "bot", contenido, canal?: "whatsapp" | "web", email?, session_id? }
+ * POST { telefono, respuesta?: texto del bot (se guarda como 2º mensaje), rol: "usuario" | "bot", contenido, canal?: "whatsapp" | "web", email?, session_id? }
  */
 export async function POST(req: NextRequest) {
   if (!requireN8nApiKey(req)) {
@@ -36,5 +36,16 @@ export async function POST(req: NextRequest) {
     email,
     sessionId: body.session_id ? String(body.session_id) : null,
   })
+  const respuesta = String(body.respuesta ?? "").trim()
+  if (respuesta) {
+    await registrarMensajeChat({
+      canal: body.canal === "web" ? "web" : "whatsapp",
+      rol: "bot",
+      contenido: respuesta,
+      telefono,
+      email,
+      sessionId: body.session_id ? String(body.session_id) : null,
+    })
+  }
   return NextResponse.json({ ok: true })
 }

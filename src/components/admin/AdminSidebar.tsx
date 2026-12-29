@@ -3,7 +3,7 @@
 import Link from "next/link"
 import Image from "next/image"
 import { usePathname } from "next/navigation"
-import { LayoutDashboard, LogOut, Newspaper, ExternalLink, User, LayoutTemplate, Send, Users } from "lucide-react"
+import { LayoutDashboard, LogOut, Newspaper, ExternalLink, User, Send, Users } from "lucide-react"
 import { adminLogout } from "@/lib/supabase/actions"
 import type { User as SupabaseUser } from "@supabase/supabase-js"
 
@@ -11,6 +11,7 @@ const navItems = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { href: "/admin#noticias", label: "Noticias / Blog", icon: Newspaper, exact: true },
   { href: "/admin/usuarios", label: "Usuarios Portal", icon: Users },
+  { href: "/admin/publicar", label: "Publicar Contenido", icon: Send },
 ]
 
 interface AdminSidebarProps {
@@ -60,27 +61,6 @@ export default function AdminSidebar({ user }: AdminSidebarProps) {
               </Link>
             )
           })}
-          <div className="my-4 h-px bg-[#1a5290]" />
-
-          <p className="px-4 pb-2 text-[10px] font-bold uppercase tracking-[0.35em] text-white/40">
-            Redes Sociales
-          </p>
-
-          <div className="flex items-center gap-3 rounded-2xl border border-transparent px-4 py-3 text-sm font-medium text-white/30 cursor-not-allowed select-none">
-            <LayoutTemplate className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="flex-1">Carruseles</span>
-            <span className="rounded-full bg-white/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white/40">
-              Próximo
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3 rounded-2xl border border-transparent px-4 py-3 text-sm font-medium text-white/30 cursor-not-allowed select-none">
-            <Send className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="flex-1">Publicar Contenido</span>
-            <span className="rounded-full bg-white/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white/40">
-              Próximo
-            </span>
-          </div>
         </nav>
 
         <div className="mt-auto">
